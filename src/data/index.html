@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Matematika SD Kelas 1–6 (Animasi Bergerak)</title>
+</head>
+<body style="margin:0; padding:16px; background:#e2e8f0;">
+  <div id="app"></div>
+
+  <script type="module">
+    import { LEARN_TRACKS_MATH_SD12 } from './learnMathSD12.js';
+    import { LEARN_TRACKS_MATH_SD34 } from './learnMathSD34.js';
+    import { LEARN_TRACKS_MATH_SD56 } from './learnMathSD56.js';
+    import { mountMathLearningApp } from './mathAnimator.js';
+
+    const ALL_TRACKS = [
+      ...LEARN_TRACKS_MATH_SD12,
+      ...LEARN_TRACKS_MATH_SD34,
+      ...LEARN_TRACKS_MATH_SD56,
+    ];
+
+    mountMathLearningApp(document.getElementById('app'), ALL_TRACKS);
+  </script>
+</body>
+</html>

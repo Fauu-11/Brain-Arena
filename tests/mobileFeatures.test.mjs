@@ -4,7 +4,7 @@ import React from 'react';
 import {create,act} from 'react-test-renderer';
 import {createServer} from 'vite';
 import {fileURLToPath} from 'node:url';
-test('focused shell has three destinations, working filters/settings, and randomized Universitas sessions',{timeout:30000},async()=>{
+test('focused shell has four destinations, working filters/settings, and randomized Universitas sessions',{timeout:30000},async()=>{
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const noop=()=>{};const values=new Map([['ba_profile_v1','{"xp":123,"rankedPoints":40}']]);
  const memory={get length(){return values.size;},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
@@ -27,10 +27,11 @@ test('focused shell has three destinations, working filters/settings, and random
    const {default:Page}=await server.ssrLoadModule(`/src/pages/${page}.jsx`);
    await act(async()=>{renderer=create(wrap(React.createElement(Layout,{currentView:page==='Home'?'games':page.toLowerCase(),onViewChange:value=>{selected=value;}},React.createElement(Page,{onSelectGame:value=>{selected=value;},onNavigate:noop,gameId:'maze'}))));});
    const tabs=renderer.root.findByProps({className:'simple-mobile-tabs'}).findAllByType('button');
-   assert.equal(tabs.length,3);assert.equal(api.profile,undefined);assert.equal(api.levelInfo,undefined);assert.equal(api.rankInfo,undefined);
+   assert.equal(tabs.length,4);assert.equal(api.profile,undefined);assert.equal(api.levelInfo,undefined);assert.equal(api.rankInfo,undefined);
    await act(async()=>tabs[0].props.onClick());assert.equal(selected,'games');
+   await act(async()=>tabs[1].props.onClick());assert.equal(selected,'belajar');
    if(page==='Home'){
-    assert.equal(renderer.root.findAll(n=>n.type==='article'&&String(n.props.className).includes('simple-game-card')).length,17);
+    assert.equal(renderer.root.findAll(n=>n.type==='article'&&String(n.props.className).includes('simple-game-card')).length,27);
     await act(async()=>renderer.root.findByProps({id:'catalog-search'}).props.onChange({target:{value:'Sudoku'}}));
     assert.equal(renderer.root.findAll(n=>n.type==='article'&&String(n.props.className).includes('simple-game-card')).length,1);
     const content=JSON.stringify(renderer.toJSON());assert.doesNotMatch(content,/\bXP\b|Ranked|Daily|profil|Profile/);

@@ -15,8 +15,8 @@ import {NEW_GAME_PRESETS,makeCode,codeFeedback,makeLights,lightsMove,extendSeque
 import {makeKakuro,kakuroValid,rotateKakuro} from '../utils/kakuro.js';
 import {makeSlitherlink,slitherValid,rotateSlitherlink} from '../utils/slitherlink.js';
 import {EXTRA_CONTENT} from '../data/newGameContent.js';
-const initial=()=>({phase:'setup',elapsed:0,message:'',outcome:null});
-function useExtra(id){
+export const initial=()=>({phase:'setup',elapsed:0,message:'',outcome:null});
+export function useExtra(id){
  const {lang}=useLanguage(),arena=useArena();const [level,setLevel]=useState(()=>initialGameSetting(id,'schoolLevels','sd'));
  const [data,setData]=useState(initial);const [rules,setRules]=useState(false);
  const challenge=useUniversityGameplay(id,level,['playing','preview'].includes(data.phase));
@@ -25,7 +25,7 @@ function useExtra(id){
  useGameCheckpoint(id,{level,data},saved=>{setLevel(saved.level);setData(saved.data);},['playing','preview'].includes(data.phase),data.phase==='playing');
  return {id,lang,arena,level,setLevel,data,setData,rules,setRules,challenge,random,config:NEW_GAME_PRESETS[id][level],copy:(id,en)=>lang==='en'?en:id};
 }
-function ExtraFrame({game,start,onBack,onNavigate,children,stats=[]}){
+export function ExtraFrame({game,start,onBack,onNavigate,children,stats=[]}){
  const {id,level,setLevel,data,setData,lang,rules,setRules,challenge,copy}=game;const content=EXTRA_CONTENT[id];
  const restart=()=>{game.arena.prepareFreshSession(id);start();};
  return <GameScreen gameId={id} lang={lang} state={data.phase==='preview'?'start':data.phase} level={level} onBack={onBack} onNavigate={onNavigate} onRules={()=>setRules(true)} universityMode={challenge} stats={data.phase==='playing'?<><span>{copy('Waktu','Time')}: {data.elapsed}s</span>{stats.slice(0,2).map((stat,i)=><span key={i}>{stat.label}: {stat.value}</span>)}</>:null}>
@@ -33,7 +33,7 @@ function ExtraFrame({game,start,onBack,onNavigate,children,stats=[]}){
   <RulesModal isOpen={rules} onClose={()=>setRules(false)} gameName={content.title[lang]} ruleList={content.rules[lang]}/>
  </GameScreen>;
 }
-const finish=(data,outcome,message)=>({...data,phase:'ended',outcome,message});
+export const finish=(data,outcome,message)=>({...data,phase:'ended',outcome,message});
 export function GameCodeBreaker(props){
  const g=useExtra('codebreaker'),{config,data,setData,challenge,copy,random}=g;
  const start=()=>{const unique=config.unique||currentUniversityVariant('codebreaker')==='unique-code';setData({...initial(),phase:'playing',secret:makeCode(config,random,unique),guess:'',history:[],unique,attempts:currentUniversityVariant('codebreaker')==='limited-guesses'?7:config.attempts});};
@@ -73,7 +73,7 @@ export function GameSequenceRecall(props){
   <p className="extra-instruction" role="status">{data.phase==='preview'?copy('Amati urutan tombol yang menyala.','Watch the sequence of highlighted buttons.'):data.phase==='feedback'?data.message:copy(`Ulangi urutan: ${data.progress||0}/${data.sequence?.length||0}.`,`Repeat the sequence: ${data.progress||0}/${data.sequence?.length||0}.`)}</p><div ref={inputRef} tabIndex={0} className="sequence-board" style={{'--keys':config.symbols>6?4:3}} role="group" aria-label={copy('Tombol urutan','Sequence buttons')} onKeyDown={e=>{const value=e.key==='0'?10:Number(e.key);if(Number.isInteger(value)&&value>0&&value<=config.symbols){e.preventDefault();press(value);}}}>{data.order?.map(number=><button type="button" key={number} data-sequence-number={number} data-highlighted={data.phase==='preview'&&data.sequence[data.previewStep]===number} disabled={data.phase!=='playing'} aria-label={String(number)} onClick={()=>press(number)}><span>{number}</span>{data.phase==='preview'&&data.sequence[data.previewStep]===number&&<small>{copy('INGAT','REMEMBER')}</small>}</button>)}</div>
  </ExtraFrame>;
 }
-function NumberKeypad({value,onChange,disabled,copy}){return <div className="extra-keypad" style={{'--keys':5}}>{Array.from({length:9},(_,i)=><button type="button" key={i} disabled={disabled} aria-pressed={Number(value)===i+1} onClick={()=>onChange(i+1)}>{i+1}</button>)}<button type="button" disabled={disabled} onClick={()=>onChange(0)} aria-label={copy('Hapus angka','Erase number')}>⌫</button></div>;}
+export function NumberKeypad({value,onChange,disabled,copy}){return <div className="extra-keypad" style={{'--keys':5}}>{Array.from({length:9},(_,i)=><button type="button" key={i} disabled={disabled} aria-pressed={Number(value)===i+1} onClick={()=>onChange(i+1)}>{i+1}</button>)}<button type="button" disabled={disabled} onClick={()=>onChange(0)} aria-label={copy('Hapus angka','Erase number')}>⌫</button></div>;}
 export function GameKakuro(props){
  const g=useExtra('kakuro'),{config,data,setData,challenge,copy,random}=g;
  const start=()=>{const puzzle=makeKakuro(config,random);setData({...initial(),phase:'playing',puzzle,values:puzzle.cells.map(cell=>cell.given||0),selected:null});};

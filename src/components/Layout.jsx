@@ -12,7 +12,7 @@ export default function Layout({children,currentView,onViewChange}){
   const {lang,toggleLang}=useLanguage();const {muted,toggleSound,notice,storageOk,currentSession}=useArena();
   const copy=(id,en)=>lang==='en'?en:id;
   const active=Boolean(gameById(currentView));const playing=currentSession?.active&&active;
-  const tabs=[['games','gamepad',copy('Permainan','Games')],['guides','book',copy('Panduan','Guides')],['settings','sliders',copy('Pengaturan','Settings')]];
+  const tabs=[['games','gamepad',copy('Permainan','Games')],['belajar','cap',copy('Belajar','Learn')],['guides','book',copy('Panduan','Guides')],['settings','sliders',copy('Pengaturan','Settings')]];
   useEffect(()=>{const handler=event=>{if((event.ctrlKey||event.metaKey)&&event.key==='k'){event.preventDefault();onViewChange('games');setTimeout(()=>document.getElementById('catalog-search')?.focus(),100);}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[onViewChange]);
   return <div className={`simple-app ${active?'has-game':''} ${playing?'is-playing':''}`}>
     <a className="skip-link" href="#main-content">{copy('Lewati ke konten','Skip to content')}</a>

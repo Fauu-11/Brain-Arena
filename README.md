@@ -1,6 +1,33 @@
 # Brain Arena
 
-17 web game untuk berlatih hafalan, logika, strategi, dan hitung mental. Dibangun dengan React dan Vite, dengan antarmuka responsif untuk ponsel, tablet, dan desktop.
+27 web game untuk berlatih hafalan, logika, strategi, dan hitung mental. Dibangun dengan React dan Vite, dengan antarmuka responsif untuk ponsel, tablet, dan desktop.
+
+**v1.25.0 — Sepuluh Game Baru**, 19 November 2026.
+
+**v1.25.1 — Gambar Kartu 10 Game Baru**, 19 November 2026. Kartu beranda dan hero halaman main 10 game baru kini punya ilustrasi SVG sendiri (sebelumnya kosong), plus tes `tests/artwork.test.mjs` yang memastikan tiap game di katalog punya gambar.
+
+**v1.25.2 — Sokoban Dirombak Total**, 19 November 2026. Papan Sokoban tidak lagi memakai huruf ASCII (`#`, `P`, `B`, `T`) — kini dinding bata, lantai kotak-kotak, target berupa cincin berdenyut, peti kayu SVG (hijau saat di atas target), dan pemain berwajah tersenyum dengan topi. Pemain dan peti bergeser mulus tiap langkah, tombol arah kini berbentuk D-pad, plus tombol Urungkan (U) dan Ulangi level serta penghitung kotak di target.
+
+**v1.25.3 — Poles Hanoi & Kapal Perang**, 19 November 2026. Menara Hanoi: cakram kini berwarna pelangi (satu warna per ukuran), membulat dengan efek 3D, lebar menyesuaikan jumlah cakram agar tidak meluber, plus tiang kayu dan alas yang terlihat. Kapal Perang: segmen kapal kini menyatu menjadi lambung dengan ujung membulat dan lubang jendela (bentuk dihitung dari tetangga kapal), kapal tunggal menjadi lingkaran, dan air memakai gelombang SVG, bukan lagi `■` dan `≈`.
+
+**v1.26.0 — Mode Belajar (Matematika & IPA)**, 20 November 2026. Tab Belajar baru: 2 mapel (Matematika, IPA) × 3 jenjang (SD, SMP, SMA) × 3 bab per jenjang. Tiap bab punya 3 mode: Belajar (materi + contoh soal), Latihan (4 soal dengan pembahasan langsung), dan Kuis (5 soal, timer 5 menit, skor + review jawaban). Progres per bab (dipelajari, nilai latihan/kuis terbaik) tersimpan lokal tanpa login. Materi berbahasa Indonesia mengikuti Kurikulum Merdeka.
+
+**v1.26.1 — Perbaiki tab Belajar yang crash**, 20 November 2026. Tab Belajar menampilkan layar recovery karena `LearnMode` memakai `copy` dari `useLanguage()`, padahal context bahasa hanya menyediakan `lang`/`setLang`/`toggleLang` — `copy` tidak terdefinisi dan render pertama langsung error. Diperbaiki dengan mendefinisikan `copy` secara lokal seperti halaman lain, plus tes render `tests/learnMode.test.mjs` agar tidak terulang (tes ini gagal pada kode lama dan lolos pada kode baru).
+
+**v1.27.0 — SD kelas 1-6 + Ujian**, 20 November 2026. Mode Belajar SD kini per kelas (1-6), bukan satu jenjang: 2 mapel × 6 kelas × 3 bab per kelas (36 bab, materi lengkap Kurikulum Merdeka dengan 3 bagian + 2 contoh soal per bab). Tiap bab: Latihan (5 soal) dan Kuis (10 soal acak dari bank bab). Baru: Ujian per kelas — pilih 20/30/40/50 soal acak dari bank semua bab di kelas itu (bank 51 soal per kelas), timer 1 menit per soal, skor + review jawaban, nilai terbaik tersimpan. Kuis SMP/SMA kini juga acak dari bank bab. SMP/SMA masih satu track per jenjang; kelas 7-9 dan 10-12 menyusul dengan pola yang sama.
+
+## Sepuluh game baru di v1.25
+
+- **KenKen:** isi angka 1 sampai N agar tiap baris dan kolom lengkap dan tiap cage mencapai targetnya.
+- **Hitori:** hitamkan angka duplikat sampai tiap baris dan kolom bersih dan wilayah putih tetap terhubung.
+- **Nurikabe:** bentuk pulau sesuai angka petunjuk dan biarkan laut terhubung tanpa blok 2x2.
+- **Sokoban:** dorong semua kotak ke targetnya; kotak tidak bisa ditarik dan bisa macet di sudut.
+- **Tebak Kata / Word Guess:** tebak kata lima huruf dari petunjuk hijau dan kuning.
+- **Menara Hanoi / Tower of Hanoi:** pindahkan menara cakram ke tiang lain tanpa menaruh yang besar di atas yang kecil.
+- **Takuzu:** isi papan dengan 0 dan 1 seimbang tanpa tiga angka sama berurutan dan tanpa baris kembar.
+- **Hubungkan Aliran / Numberlink:** warnai setiap petak agar tiap aliran terhubung dari ujung ke ujung dan menutupi seluruh papan.
+- **Kapal Perang / Battleship:** temukan posisi kapal dari jumlah per baris dan kolom; kapal lurus dan tidak bersentuhan.
+- **Anagram Kilat / Anagram Rush:** susun huruf acak menjadi kata yang benar, ronde demi ronde.
 
 **v1.24.0 — Lima Game Baru**, 29 Oktober 2026.
 

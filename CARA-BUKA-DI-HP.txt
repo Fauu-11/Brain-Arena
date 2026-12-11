@@ -1,0 +1,27 @@
+BRAIN ARENA v1.28.4 — CARA MEMBUKA
+==================================
+
+KENAPA VERSI SEBELUMNYA ERROR?
+File dist/index.html di zip sebelumnya memakai JavaScript
+terpisah (assets/*.js). Kalau dibuka langsung dengan cara
+ketuk file di HP Android, Chrome memblokir file JavaScript
+itu (aturan keamanan file://), jadi layarnya kosong / error.
+Zip-nya sendiri tidak rusak — isinya lengkap dan lolos
+verifikasi (140 test) — tapi cara bukanya yang salah.
+
+CARA YANG BENAR (SUDAH DIPERBAIKI):
+1. Ekstrak zip ini.
+2. Di HP Android: buka file "Brain-Arena-v1.28.4.html"
+   di folder paling atas (bukan yang di dalam dist/).
+   File ini sudah berisi semuanya dalam 1 file, jadi
+   cukup diketuk dan langsung terbuka di Chrome.
+3. Di Windows: cara yang sama, atau klik dua kali
+   JALANKAN-WINDOWS.bat lalu buka http://localhost:4173
+4. Cara lama (dist/index.html) tetap ada dan tetap
+   jalan kalau dibuka lewat server (node scripts/serve.mjs
+   atau JALANKAN-WINDOWS.bat), tapi JANGAN dibuka langsung
+   dengan ketuk file.
+
+ISI v1.28.4: Mode Belajar Matematika SD lengkap — 32 bab
+(Kelas 1-6), tiap bab ada animasi, Cara Cepat, materi,
+latihan, kuis, Ujian Bab 10-50 soal, dan Ujian Kelas 50 soal.

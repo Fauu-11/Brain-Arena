@@ -1,0 +1,153 @@
+// Mode Belajar: Matematika & IPA.
+// SD memakai kelas 1-6 (satu track per kelas); Matematika SMP memakai kelas
+// 7-9 (satu track per kelas); IPA SMP/SMA tetap memakai satu track per
+// jenjang. Tiap bab Matematika SD/SMP: materi lengkap (4-5 bagian +
+// contoh soal), Cara Cepat, animasi kehidupan sehari-hari, Latihan
+// (soal tetap, pembahasan langsung), Kuis (soal acak dari bank bab),
+// dan Ujian Bab (10-50 soal acak dari bank bab). Ujian per
+// kelas/jenjang: 50 soal acak dari bank semua bab.
+// Materi berbahasa Indonesia (Kurikulum Merdeka); progres tersimpan lokal.
+import { LEARN_TRACKS_MATH_SD12 } from './learnMathSD12.js';
+import { LEARN_TRACKS_MATH_SD34 } from './learnMathSD34.js';
+import { LEARN_TRACKS_MATH_SD56 } from './learnMathSD56.js';
+import { LEARN_TRACKS_MATH_SMP7 } from './learnMathSMP7.js';
+import { LEARN_TRACKS_MATH_SMP8 } from './learnMathSMP8.js';
+import { LEARN_TRACKS_MATH_SMP9 } from './learnMathSMP9.js';
+import { LEARN_TRACKS_SCIENCE_SD12 } from './learnScienceSD12.js';
+import { LEARN_TRACKS_SCIENCE_SD34 } from './learnScienceSD34.js';
+import { LEARN_TRACKS_SCIENCE_SD56 } from './learnScienceSD56.js';
+import { LEARN_TRACKS_MATH } from './learnMath.js';
+import { LEARN_TRACKS_SCIENCE } from './learnScience.js';
+import { readJSON, writeJSON } from '../utils/storage.js';
+
+export const LEARN_TRACKS = [
+  ...LEARN_TRACKS_MATH_SD12, ...LEARN_TRACKS_MATH_SD34, ...LEARN_TRACKS_MATH_SD56,
+  ...LEARN_TRACKS_MATH_SMP7, ...LEARN_TRACKS_MATH_SMP8, ...LEARN_TRACKS_MATH_SMP9,
+  ...LEARN_TRACKS_SCIENCE_SD12, ...LEARN_TRACKS_SCIENCE_SD34, ...LEARN_TRACKS_SCIENCE_SD56,
+  ...LEARN_TRACKS_MATH, ...LEARN_TRACKS_SCIENCE,
+];
+
+export const LEARN_SUBJECTS = [
+  { id: 'matematika', title: 'Matematika', color: 'blue', blurb: 'Berhitung, aljabar, dan logika angka.' },
+  { id: 'ipa', title: 'IPA', color: 'green', blurb: 'Alam, tubuh, dan cara kerja dunia.' },
+];
+
+export const LEARN_LEVELS = [
+  { id: 'sd', title: 'SD', grades: [1, 2, 3, 4, 5, 6] },
+  { id: 'smp', title: 'SMP', grades: null },
+  { id: 'sma', title: 'SMA', grades: null },
+];
+
+export const LEARN_PROGRESS_KEY = 'ba_learn_progress_v1';
+export const UJIAN_KEY = '__ujian__';
+export const QUIZ_QUESTIONS = 10;
+export const UJIAN_OPTIONS = [50];
+export const UJIAN_BAB_OPTIONS = [10, 20, 30, 40, 50];
+export const SECONDS_PER_QUESTION = 60;
+
+export const trackKey = track => (track.grade ? `${track.subject}-${track.level}-${track.grade}` : `${track.subject}-${track.level}`);
+// Daftar kelas yang memakai layar pilih kelas: SD [1..6] untuk semua mapel,
+// Matematika SMP [7..9]; selain itu satu track per jenjang (null).
+export const levelGrades = (subject, level) => {
+  if (level === 'sd') return [1, 2, 3, 4, 5, 6];
+  if (subject === 'matematika' && level === 'smp') return [7, 8, 9];
+  return null;
+};
+export const getTrack = (subject, level, grade = null) => LEARN_TRACKS.find(t => t.subject === subject && t.level === level && (t.grade ?? null) === (grade ?? null));
+export const getChapter = (track, chapterId) => track?.chapters.find(c => c.id === chapterId);
+export const gradeBank = track => track.chapters.flatMap(c => c.bank);
+export const quizQuestions = chapter => Math.min(QUIZ_QUESTIONS, chapter.bank.length);
+
+// Acak tanpa pengulangan: kembalikan n item berbeda (atau semuanya bila kurang).
+export function drawRandom(items, n) {
+  const pool = [...items];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.min(n, pool.length));
+}
+
+// Acak tanpa mengulang soal percobaan sebelumnya pada scope yang sama
+// (track|bab|jenis). Bila sisa bank tidak cukup, pakai seluruh bank lagi.
+const LAST_DRAW_KEY = 'ba_learn_last_draw_v1';
+export function drawFresh(items, n, scope) {
+  const last = readJSON(LAST_DRAW_KEY, {}) || {};
+  const excluded = new Set(last[scope] || []);
+  const fresh = items.filter(q => !excluded.has(q.q));
+  const drawn = drawRandom(fresh.length >= n ? fresh : items, n);
+  writeJSON(LAST_DRAW_KEY, { ...last, [scope]: drawn.map(q => q.q) });
+  return drawn;
+}
+
+// Acak urutan pilihan jawaban tiap percobaan (kunci jawaban ikut dipetakan
+// ulang) supaya soal yang sama tidak selalu dijawab di posisi yang sama.
+export function shuffleOptions(question) {
+  const order = question.options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return { ...question, options: order.map(i => question.options[i]), answer: order.indexOf(question.answer) };
+}
+
+export function loadProgress() { return readJSON(LEARN_PROGRESS_KEY, {}); }
+export function saveProgress(progress) { return writeJSON(LEARN_PROGRESS_KEY, progress); }
+
+function chapterEntry(progress, track, chapterId) {
+  return progress?.[trackKey(track)]?.[chapterId] || {};
+}
+
+function setChapterEntry(progress, track, chapterId, patch) {
+  const key = trackKey(track);
+  const prev = chapterEntry(progress, track, chapterId);
+  return { ...progress, [key]: { ...(progress[key] || {}), [chapterId]: { ...prev, ...patch } } };
+}
+
+export function withStudied(progress, track, chapterId) {
+  return setChapterEntry(progress, track, chapterId, { studied: true });
+}
+
+export function withPractice(progress, track, chapterId, correct, total) {
+  const prev = chapterEntry(progress, track, chapterId);
+  const best = Math.max(prev.practiceBest ?? -1, correct);
+  return setChapterEntry(progress, track, chapterId, { practiceBest: best, practiceTotal: total });
+}
+
+export function withQuiz(progress, track, chapterId, correct, total) {
+  const prev = chapterEntry(progress, track, chapterId);
+  const best = Math.max(prev.quizBest ?? -1, correct);
+  return setChapterEntry(progress, track, chapterId, { quizBest: best, quizTotal: total });
+}
+
+export function withUjian(progress, track, correct, total) {
+  const prev = chapterEntry(progress, track, UJIAN_KEY);
+  const best = Math.max(prev.ujianBest ?? -1, correct);
+  return setChapterEntry(progress, track, UJIAN_KEY, { ujianBest: best, ujianTotal: total });
+}
+
+export function ujianEntry(progress, track) {
+  return chapterEntry(progress, track, UJIAN_KEY);
+}
+
+export function withUjianBab(progress, track, chapterId, correct, total) {
+  const prev = chapterEntry(progress, track, chapterId);
+  const best = Math.max(prev.ujianBabBest ?? -1, correct);
+  return setChapterEntry(progress, track, chapterId, { ujianBabBest: best, ujianBabTotal: total });
+}
+
+export function ujianBabEntry(progress, track, chapterId) {
+  return chapterEntry(progress, track, chapterId);
+}
+
+export function trackSummary(progress, track) {
+  const chapters = track.chapters;
+  let studied = 0, practiced = 0, quizzed = 0;
+  for (const chapter of chapters) {
+    const entry = chapterEntry(progress, track, chapter.id);
+    if (entry.studied) studied += 1;
+    if (typeof entry.practiceBest === 'number') practiced += 1;
+    if (typeof entry.quizBest === 'number') quizzed += 1;
+  }
+  return { total: chapters.length, studied, practiced, quizzed };
+}

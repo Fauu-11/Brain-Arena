@@ -59,6 +59,7 @@ const paths = {
   download: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 18v3h16v-3"/></>,
   medal: <><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></>,
   checklist: <><path d="m4 6 2 2 4-4M12 6h8M4 12l2 2 4-4m2 2h8M4 18l2 2 4-4m2 2h8"/></>,
+  cap: <><path d="m12 4 10 4.5L12 13 2 8.5Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></>,
 };
 export default function Icon({ name, size = 20, filled = false, className = '', ...props }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>{paths[name] || paths.grid}</svg>;

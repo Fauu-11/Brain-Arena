@@ -87,6 +87,56 @@ export const UNIVERSITY_GAMEPLAY={
   variant("fading-loop-clues",["Petunjuk lingkar berkedip", "Blinking loop clues"],["Angka petunjuk terlihat 12 detik awal, lalu 4 detik tiap 20 detik.", "Clue numbers show for the first 12 seconds, then four seconds every 20 seconds."],20),
   variant("rotating-loop",["Lingkar berputar", "Rotating loop"],["Papan, garis, tanda X, dan petunjuk berputar 180° tiap 20 detik.", "Board, lines, X marks and clues rotate 180° every 20 seconds."],20),
  ],
+ kenken:[
+  variant("permanent-kenken",["Angka permanen", "Permanent digits"],["Angka yang sudah diisi tidak dapat diubah atau dihapus.", "Entered digits cannot be changed or erased."],0),
+  variant("fading-kenken",["Target berkedip", "Blinking targets"],["Target dan operasi cage terlihat 12 detik awal, lalu 4 detik tiap 20 detik.", "Cage targets and operations show for the first 12 seconds, then four seconds every 20 seconds."],20),
+  variant("rotating-kenken",["KenKen berputar", "Rotating KenKen"],["Papan berputar 180° setiap 20 detik. Aturan baris, kolom, dan cage tetap berlaku.", "The board rotates 180° every 20 seconds. Row, column and cage rules still apply."],20),
+ ],
+ hitori:[
+  variant("permanent-hitori",["Hitam permanen", "Permanent black"],["Petak yang sudah dihitamkan tidak dapat diputihkan lagi.", "Blackened cells cannot be turned white again."],0),
+  variant("fading-hitori",["Angka berkedip", "Blinking numbers"],["Angka terlihat 8 detik awal, lalu 4 detik tiap 20 detik. Petak hitam tetap terlihat.", "Numbers show for the first 8 seconds, then four seconds every 20 seconds. Black cells stay visible."],20),
+  variant("rotating-hitori",["Hitori berputar", "Rotating Hitori"],["Papan berputar 180° setiap 20 detik. Aturan duplikat dan keterhubungan tetap berlaku.", "The board rotates 180° every 20 seconds. Duplicate and connectivity rules still apply."],20),
+ ],
+ nurikabe:[
+  variant("permanent-nurikabe",["Laut permanen", "Permanent sea"],["Petak yang sudah ditandai laut atau darat tidak dapat diubah.", "Cells marked sea or land cannot be changed."],0),
+  variant("fading-nurikabe",["Petunjuk berkedip", "Blinking clues"],["Angka petunjuk terlihat 12 detik awal, lalu 4 detik tiap 20 detik.", "Clue numbers show for the first 12 seconds, then four seconds every 20 seconds."],20),
+  variant("rotating-nurikabe",["Nurikabe berputar", "Rotating Nurikabe"],["Papan berputar 180° setiap 20 detik. Pulau dan laut tetap konsisten.", "The board rotates 180° every 20 seconds. Islands and sea stay consistent."],20),
+ ],
+ sokoban:[
+  variant("limited-sokoban",["Langkah terbatas", "Limited moves"],["Selesaikan level dalam batas langkah yang ditampilkan.", "Finish the level within the shown move budget."],0),
+  variant("hidden-targets",["Target hafalan", "Memory targets"],["Target terlihat 8 detik awal, lalu 5 detik tiap 20 detik. Kotak tetap terlihat.", "Targets show for the first 8 seconds, then five seconds every 20 seconds. Boxes stay visible."],20),
+  variant("rotating-sokoban",["Gudang berputar", "Rotating warehouse"],["Papan berputar 180° setiap 20 detik. Dinding, kotak, dan target ikut berputar.", "The board rotates 180° every 20 seconds. Walls, boxes and targets rotate too."],20),
+ ],
+ wordle:[
+  variant("limited-wordle",["Empat tebakan", "Four guesses"],["Tebak kata dalam empat kesempatan saja.", "Guess the word in only four attempts."],0),
+  variant("fading-wordle",["Petunjuk menghilang", "Fading feedback"],["Warna hijau/kuning tiap tebakan disembunyikan lima detik setelah ditebak.", "Green/yellow feedback hides five seconds after each guess."],0),
+  variant("distinct-wordle",["Huruf berbeda", "Distinct letters"],["Kata rahasia memakai lima huruf yang semuanya berbeda.", "The secret word uses five different letters."],0),
+ ],
+ hanoi:[
+  variant("perfect-hanoi",["Sekali salah kalah", "One mistake loses"],["Menaruh cakram besar di atas yang kecil langsung mengakhiri permainan.", "Placing a larger disk on a smaller one ends the game immediately."],0),
+  variant("limited-hanoi",["Langkah terbatas", "Limited moves"],["Selesaikan menara dalam batas langkah yang ditampilkan.", "Finish the tower within the shown move budget."],0),
+  variant("hidden-hanoi",["Cakram berkedip", "Blinking disks"],["Ukuran cakram terlihat 6 detik awal, lalu 3 detik tiap 20 detik.", "Disk sizes show for the first 6 seconds, then three seconds every 20 seconds."],20),
+ ],
+ takuzu:[
+  variant("permanent-takuzu",["Isian permanen", "Permanent entries"],["Angka yang sudah diisi tidak dapat diubah atau dihapus.", "Entered digits cannot be changed or erased."],0),
+  variant("fading-takuzu",["Petunjuk berkedip", "Blinking givens"],["Angka awal terlihat 10 detik pertama, lalu 4 detik tiap 20 detik.", "Starting digits show for the first 10 seconds, then four seconds every 20 seconds."],20),
+  variant("rotating-takuzu",["Takuzu berputar", "Rotating Takuzu"],["Papan berputar 180° setiap 20 detik. Aturan baris dan kolom tetap berlaku.", "The board rotates 180° every 20 seconds. Row and column rules still apply."],20),
+ ],
+ numberlink:[
+  variant("permanent-numberlink",["Aliran permanen", "Permanent flows"],["Warna petak yang sudah diisi tidak dapat diubah.", "A filled cell's colour cannot be changed."],0),
+  variant("fading-numberlink",["Ujung berkedip", "Blinking endpoints"],["Angka ujung aliran terlihat 10 detik pertama, lalu 4 detik tiap 20 detik.", "Flow endpoint numbers show for the first 10 seconds, then four seconds every 20 seconds."],20),
+  variant("rotating-numberlink",["Aliran berputar", "Rotating flows"],["Papan berputar 180° setiap 20 detik. Aliran tetap terhubung.", "The board rotates 180° every 20 seconds. Flows stay connected."],20),
+ ],
+ battleship:[
+  variant("permanent-battleship",["Tanda permanen", "Permanent marks"],["Petak kapal atau air yang sudah ditandai tidak dapat diubah.", "Cells marked ship or water cannot be changed."],0),
+  variant("fading-battleship",["Hitungan berkedip", "Blinking counts"],["Jumlah kapal per baris dan kolom terlihat 10 detik pertama, lalu 4 detik tiap 20 detik.", "Ship counts per row and column show for the first 10 seconds, then four seconds every 20 seconds."],20),
+  variant("rotating-battleship",["Laut berputar", "Rotating sea"],["Papan berputar 180° setiap 20 detik. Kapal dan hitungan tetap konsisten.", "The board rotates 180° every 20 seconds. Ships and counts stay consistent."],20),
+ ],
+ anagram:[
+  variant("limited-anagram",["Dua kesempatan", "Two attempts"],["Setiap kata hanya boleh ditebak dua kali sebelum lanjut ke kata berikutnya.", "Each word may be guessed only twice before moving on."],0),
+  variant("fading-anagram",["Huruf berkedip", "Blinking letters"],["Huruf acak terlihat 8 detik awal, lalu 4 detik tiap 20 detik.", "Scrambled letters show for the first 8 seconds, then four seconds every 20 seconds."],20),
+  variant("shuffled-anagram",["Huruf berpindah", "Shifting letters"],["Urutan huruf acak diacak ulang setiap 20 detik. Hurufnya tetap sama.", "Scrambled letters reshuffle every 20 seconds. The letters stay the same."],20),
+ ],
 };
 let active=null;
 export function chooseUniversityVariant(gameId,seed,previous=null){

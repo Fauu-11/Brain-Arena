@@ -5,6 +5,7 @@ import {LanguageProvider,useLanguage} from './context/LanguageContext.jsx';
 import {ArenaProvider,useArena} from './context/ArenaContext.jsx';
 import {gameById,resolveRoute,routeHash} from './data/games.js';
 const Home=lazy(()=>import('./pages/Home.jsx'));
+const LearnMode=lazy(()=>import('./pages/LearnMode.jsx'));
 const Settings=lazy(()=>import('./pages/Settings.jsx'));
 const Guides=lazy(()=>import('./pages/Guides.jsx'));
 const TipsPage=lazy(()=>import('./pages/TipsPage.jsx'));
@@ -15,6 +16,16 @@ const games={
   sequence:lazy(()=>import('./games/ExtraGames.jsx').then(module=>({default:module.GameSequenceRecall}))),
   kakuro:lazy(()=>import('./games/ExtraGames.jsx').then(module=>({default:module.GameKakuro}))),
   slitherlink:lazy(()=>import('./games/ExtraGames.jsx').then(module=>({default:module.GameSlitherlink}))),
+  kenken:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameKenken}))),
+  hitori:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameHitori}))),
+  nurikabe:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameNurikabe}))),
+  sokoban:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameSokoban}))),
+  wordle:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameWordle}))),
+  hanoi:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameHanoi}))),
+  takuzu:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameTakuzu}))),
+  numberlink:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameNumberlink}))),
+  battleship:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameBattleship}))),
+  anagram:lazy(()=>import('./games/ExtraGames2.jsx').then(module=>({default:module.GameAnagram}))),
 };
 function AppContent(){
   const {lang}=useLanguage();const {leaveGameSession}=useArena();
@@ -29,6 +40,7 @@ function AppContent(){
   useEffect(()=>{const retry=()=>{leaveGameSession();setGameAttempt(value=>value+1);};window.addEventListener('ba-retry-game',retry);return()=>window.removeEventListener('ba-retry-game',retry);},[leaveGameSession]);
   const Game=games[view];let content;
   if(Game)content=<Game key={`${view}-${gameAttempt}`} onBack={()=>navigate('games')} onNavigate={navigate}/>;
+  else if(view==='belajar')content=<LearnMode onBack={()=>navigate('games')} onNavigate={navigate}/>;
   else if(view==='settings')content=<Settings/>;
   else if(view==='guides')content=<Guides onNavigate={navigate}/>;
   else if(view.startsWith('tips-'))content=<TipsPage gameId={view.slice(5)} onBack={()=>navigate(view.slice(5))} onNavigate={navigate}/>;

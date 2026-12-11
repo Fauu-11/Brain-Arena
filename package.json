@@ -1,26 +1,10 @@
 {
-  "name": "universitywar",
-  "private": true,
-  "version": "1.24.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint src tests scripts",
-    "preview": "vite preview",
-    "serve:dist": "node scripts/serve.mjs",
-    "test:routes": "node --test tests/routes.test.mjs",
-    "build:portable": "node scripts/build-portable.mjs",
-    "test:duel": "node --test tests/duelDice.test.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "check:release": "node scripts/check-release.mjs",
-    "ci:verify": "npm run check:release && npm run test && npm run lint && npm run build"
-  },
   "dependencies": {
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-icons": "^5.7.0"
   },
+  "description": "Brain Arena v1.29.0 - 27 games, five levels, 81 Universitas gameplay variations, Belajar SD lengkap 32 bab + Matematika SMP 23 bab",
   "devDependencies": {
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
@@ -29,8 +13,24 @@
     "react-test-renderer": "19.2.7",
     "vite": "^8.1.1"
   },
-  "description": "Brain Arena v1.24.0 - 17 games, five levels and 51 Universitas gameplay variations",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
-  }
+  },
+  "name": "universitywar",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "build:portable": "node scripts/build-portable.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "ci:verify": "npm run check:release && npm run test && npm run lint && npm run build",
+    "dev": "vite",
+    "lint": "oxlint src tests scripts",
+    "preview": "vite preview",
+    "serve:dist": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:duel": "node --test tests/duelDice.test.mjs",
+    "test:routes": "node --test tests/routes.test.mjs"
+  },
+  "type": "module",
+  "version": "1.29.0"
 }
