@@ -18,7 +18,7 @@ import { LEARN_TRACKS_SCIENCE_SD34 } from './learnScienceSD34.js';
 import { LEARN_TRACKS_SCIENCE_SD56 } from './learnScienceSD56.js';
 import { LEARN_TRACKS_MATH } from './learnMath.js';
 import { LEARN_TRACKS_SCIENCE } from './learnScience.js';
-import { readJSON, writeJSON } from '../utils/storage.js';
+import { readJSON, writeJSON } from '../../utils/storage.js';
 
 export const LEARN_TRACKS = [
   ...LEARN_TRACKS_MATH_SD12, ...LEARN_TRACKS_MATH_SD34, ...LEARN_TRACKS_MATH_SD56,

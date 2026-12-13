@@ -1,5 +1,5 @@
-import {useUniversityGameplay} from '../hooks/useUniversityGameplay.js';
-import {currentUniversityVariant,encodeArithmeticQuestion} from '../utils/universityGameplay.js';
+import { useUniversityGameplay } from '../hooks/useUniversityGameplay.js';
+import { currentUniversityVariant, encodeArithmeticQuestion } from '../utils/universityGameplay.js';
 import { useArena } from '../context/ArenaContext.jsx';
 import { sessionRandom } from '../utils/competitive.js';
 import { gameTimeout as setTimeout } from '../utils/sessionClock.js';
@@ -15,17 +15,612 @@ import RulesModal from '../components/RulesModal';
 import { useLanguage } from '../context/LanguageContext';
 import { SetupCard, SoloEndCard } from '../components/GameShell';
 
+const BLITZ_STYLES = `
+/* ─── SETUP SCREEN ────────────────────────────────────────────────────────── */
+.blitz-setup {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: var(--uw-space-3, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.blitz-setup-header {
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.blitz-level-pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--uw-surface-strong, #f1f5f9);
+  border: 1px solid var(--uw-border, #cbd5e1);
+  color: var(--uw-primary, #1e293b);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.blitz-setup-header h3 {
+  font-size: 1.65rem;
+  color: var(--uw-primary, #1e293b);
+  margin: 0;
+}
+
+.blitz-card {
+  background: var(--uw-surface-strong, #ffffff);
+  border: 1px solid var(--uw-border, #e2e8f0);
+  border-radius: var(--uw-radius-md, 14px);
+  padding: 16px 18px;
+}
+
+.blitz-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--uw-border, #e2e8f0);
+}
+
+.blitz-card-head strong {
+  font-size: 1rem;
+  color: var(--uw-primary, #1e293b);
+  margin-right: 8px;
+}
+
+.blitz-count-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--uw-bg, #f8fafc);
+  border: 1px solid var(--uw-border, #cbd5e1);
+  color: var(--uw-text-muted, #64748b);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.blitz-link-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.blitz-link-actions button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--uw-secondary, #2563eb);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.blitz-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.blitz-topic-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--uw-border, #e2e8f0);
+  background: var(--uw-bg, #f8fafc);
+  font-size: 0.9rem;
+  color: var(--uw-text, #1e293b);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.blitz-topic-card.is-checked {
+  background: var(--uw-surface-strong, #ffffff);
+  border-color: var(--uw-primary, #2563eb);
+  font-weight: 600;
+}
+
+.blitz-topic-card input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--uw-primary, #2563eb);
+  cursor: pointer;
+}
+
+.blitz-slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.blitz-slider-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--uw-text, #1e293b);
+}
+
+.blitz-slider-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.blitz-slider-value strong {
+  font-size: 1.45rem;
+  color: var(--uw-primary, #2563eb);
+}
+
+.blitz-slider-value small {
+  color: var(--uw-text-muted, #64748b);
+  font-size: 0.82rem;
+}
+
+.blitz-range {
+  width: 100%;
+  accent-color: var(--uw-primary, #2563eb);
+  cursor: pointer;
+}
+
+.blitz-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.blitz-preset-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--uw-border, #cbd5e1);
+  background: var(--uw-bg, #f8fafc);
+  color: var(--uw-text, #1e293b);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.blitz-preset-btn.is-active {
+  background: var(--uw-primary, #2563eb);
+  border-color: var(--uw-primary, #2563eb);
+  color: #ffffff;
+}
+
+.blitz-setup-footer {
+  display: flex;
+  gap: 12px;
+}
+
+.blitz-setup-footer .uw-btn {
+  flex: 1;
+  padding: 12px;
+  font-size: 1.05rem;
+}
+
+/* ─── PRACTICE MODE ───────────────────────────────────────────────────────── */
+.blitz-practice-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--uw-space-3, 12px) 0;
+}
+
+.blitz-practice-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--uw-text-muted, #64748b);
+}
+
+.blitz-streak-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #b45309;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.blitz-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--uw-border, #e2e8f0);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.blitz-progress-fill {
+  height: 100%;
+  background: var(--uw-primary, #2563eb);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.blitz-practice-card {
+  background: var(--uw-surface-strong, #ffffff);
+  padding: 26px 22px;
+  border-radius: var(--uw-radius-md, 16px);
+  border: 2px solid var(--uw-border, #e2e8f0);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.blitz-practice-card.is-correct {
+  border-color: var(--uw-success, #10b981);
+  background: #f0fdf4;
+}
+
+.blitz-practice-card.is-wrong {
+  border-color: var(--uw-danger, #ef4444);
+  animation: blitzShake 0.28s ease;
+}
+
+@keyframes blitzShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.blitz-eq-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 2.15rem;
+  font-weight: 800;
+  color: var(--uw-primary, #1e293b);
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+
+.blitz-eq-equals {
+  opacity: 0.55;
+  font-weight: 700;
+}
+
+.blitz-input-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.blitz-practice-input {
+  width: 100%;
+  padding: 12px 38px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  text-align: center;
+  border-radius: var(--uw-radius-sm, 10px);
+  border: 2px solid var(--uw-border, #cbd5e1);
+  background: var(--uw-bg, #f8fafc);
+  color: var(--uw-text, #0f172a);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.blitz-practice-input:focus {
+  border-color: var(--uw-primary, #2563eb);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.blitz-clear-input {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.blitz-feedback-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.blitz-feedback-pill.is-correct {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.blitz-feedback-pill.is-wrong {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.blitz-practice-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.blitz-practice-actions .uw-btn {
+  flex: 1;
+}
+
+/* ─── ARENA / QUESTION SET MODE ───────────────────────────────────────────── */
+.blitz-war-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--uw-primary, #1e293b);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: var(--uw-radius-sm, 12px);
+  margin-bottom: 10px;
+}
+
+.blitz-war-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.blitz-war-page-badge {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.blitz-war-range {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.blitz-war-filled {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.blitz-war-filled.is-ready {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.blitz-war-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+/* Stepper Halaman */
+.blitz-page-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.blitz-step-pill {
+  flex: 1;
+  min-width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--uw-surface-strong, #f1f5f9);
+  border: 1px solid var(--uw-border, #cbd5e1);
+  color: var(--uw-text-muted, #64748b);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.blitz-step-pill.is-done {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.blitz-step-pill.is-current {
+  background: var(--uw-primary, #2563eb);
+  border-color: var(--uw-primary, #2563eb);
+  color: #ffffff;
+}
+
+/* Banner Penalti */
+.blitz-penalty-banner {
+  background: var(--uw-danger, #dc2626);
+  color: #ffffff;
+  border-radius: var(--uw-radius-sm, 10px);
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+}
+
+.blitz-penalty-text {
+  padding: 10px 14px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.blitz-penalty-bar {
+  height: 5px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.blitz-penalty-fill {
+  height: 100%;
+  background: #fecaca;
+  transition: width 0.95s linear;
+}
+
+/* Grid 30 Soal */
+.blitz-q-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--uw-bg-strong, #f1f5f9);
+  border-radius: var(--uw-radius-md, 14px);
+  border: 1px solid var(--uw-border, #cbd5e1);
+  margin-bottom: 14px;
+}
+
+.blitz-q-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--uw-radius-sm, 10px);
+  background: var(--uw-surface-strong, #ffffff);
+  border: 1.5px solid var(--uw-border, #e2e8f0);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.blitz-q-card:focus-within {
+  border-color: var(--uw-primary, #2563eb);
+  box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.18);
+}
+
+.blitz-q-card.is-filled {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.blitz-q-card.is-wrong {
+  background: #fef2f2;
+  border-color: var(--uw-danger, #ef4444);
+}
+
+.blitz-q-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.blitz-q-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--uw-text-muted, #64748b);
+}
+
+.blitz-q-eq {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--uw-primary, #0f172a);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.blitz-q-input {
+  width: 74px;
+  flex-shrink: 0;
+  padding: 6px 4px;
+  text-align: center;
+  border-radius: 6px;
+  border: 1.5px solid var(--uw-border, #cbd5e1);
+  font-size: 1rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: var(--uw-text, #0f172a);
+  outline: none;
+}
+
+.blitz-q-input:focus {
+  border-color: var(--uw-primary, #2563eb);
+}
+
+.blitz-q-card.is-wrong .blitz-q-input {
+  border-color: var(--uw-danger, #ef4444);
+  color: #b91c1c;
+}
+
+.blitz-q-input:disabled {
+  background: rgba(0, 0, 0, 0.05);
+  cursor: not-allowed;
+}
+
+/* Footer Arena */
+.blitz-war-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.blitz-war-submit-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.blitz-error-summary {
+  color: var(--uw-danger, #dc2626);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.blitz-unfilled-hint {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #b45309;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.blitz-submit-page-btn {
+  padding: 11px 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.blitz-submit-page-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+`;
+
 // Normalisasi jawaban untuk toleransi format (koma/titik desimal, pemisah ribuan, spasi, huruf besar/kecil)
-const random=()=>sessionRandom('300');
+const random = () => sessionRandom('300');
 
 const normalizeAns = (val) => {
   if (val === undefined || val === null) return '';
   let s = val.toString().trim().toLowerCase();
-  // Tangani pemisah ribuan standar (misal: 10.000 atau 10,000 menjadi 10000)
   if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
     s = s.replace(/[.,]/g, '');
   } else if (/^\d+,\d+$/.test(s)) {
-    // Koma desimal menjadi titik desimal (misal 0,75 -> 0.75)
     s = s.replace(',', '.');
   }
   return s;
@@ -36,48 +631,54 @@ const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 const lcm = (a, b) => (a * b) / gcd(a, b);
 
 export default function Game300({ onBack, onNavigate }) {
-  const {recordGameCompletion,beginGameSession}=useArena();
+  const { recordGameCompletion, beginGameSession } = useArena();
   const { lang } = useLanguage();
-  const [mode, setMode] = useState(()=>initialGameOption('300','mode',null)); // null, 'practice_setup', 'war_setup', 'practice', 'war'
-  const [schoolLevel, setSchoolLevel] = useState(()=>initialGameSetting('300','schoolLevels','universitas')); // 'sd', 'smp', 'sma', 'universitas'
+  const [mode, setMode] = useState(() => initialGameOption('300', 'mode', null));
+  const [schoolLevel, setSchoolLevel] = useState(() => initialGameSetting('300', 'schoolLevels', 'universitas'));
   const [showRules, setShowRules] = useState(false);
-  const [difficulty, setDifficulty] = useState(()=>initialGameOption('300','difficulty','medium')); // non-University scale
-  const [universityDifficulty, setUniversityDifficulty] = useState(()=>initialGameSetting('300','universityDifficulties','hard'));
-  const [warPagesCount, setWarPagesCount] = useState(()=>initialGameOption('300','warPagesCount',10)); // 1 to 10 pages (30 to 300 questions)
-  const [practiceQuestionsCount, setPracticeQuestionsCount] = useState(()=>initialGameOption('300','practiceQuestionsCount',30));
+  const [difficulty, setDifficulty] = useState(() => initialGameOption('300', 'difficulty', 'medium'));
+  const [universityDifficulty, setUniversityDifficulty] = useState(() =>
+    initialGameSetting('300', 'universityDifficulties', 'hard')
+  );
+  const [warPagesCount, setWarPagesCount] = useState(() => initialGameOption('300', 'warPagesCount', 10));
+  const [practiceQuestionsCount, setPracticeQuestionsCount] = useState(() =>
+    initialGameOption('300', 'practiceQuestionsCount', 30)
+  );
 
-  const [categories, setCategories] = useState(()=>initialGameOption('300','categories',{
-    // SD
-    sdIntegersValue: true,
-    sdBasicOps: true,
-    sdProperties: true,
-    sdGcdLcm: true,
-    sdFractionDecimal: true,
-    sdProportionScale: true,
-    sdSocialBasic: true,
-    // SMP
-    smpNegComplex: true,
-    smpExponentRoot: true,
-    smpNumberPattern: true,
-    smpSequences: true,
-    smpProportions: true,
-    smpSocialMid: true,
-    // SMA
-    smaAdvLog: true,
-    smaAdvSequences: true,
-    smaInfiniteGeom: true,
-    smaInduction: true,
-    smaFinance: true,
-    // Universitas
-    basicArithmetic: true,
-    additionSubtraction: true,
-    multiplicationDivision: true,
-    mixed: true,
-    factorial: true,
-    exponentiation: true,
-    root: true,
-    baseConversion: true,
-  }));
+  const [categories, setCategories] = useState(() =>
+    initialGameOption('300', 'categories', {
+      // SD
+      sdIntegersValue: true,
+      sdBasicOps: true,
+      sdProperties: true,
+      sdGcdLcm: true,
+      sdFractionDecimal: true,
+      sdProportionScale: true,
+      sdSocialBasic: true,
+      // SMP
+      smpNegComplex: true,
+      smpExponentRoot: true,
+      smpNumberPattern: true,
+      smpSequences: true,
+      smpProportions: true,
+      smpSocialMid: true,
+      // SMA
+      smaAdvLog: true,
+      smaAdvSequences: true,
+      smaInfiniteGeom: true,
+      smaInduction: true,
+      smaFinance: true,
+      // Universitas
+      basicArithmetic: true,
+      additionSubtraction: true,
+      multiplicationDivision: true,
+      mixed: true,
+      factorial: true,
+      exponentiation: true,
+      root: true,
+      baseConversion: true,
+    })
+  );
 
   // Game Arena State
   const [timer, setTimer] = useState(0);
@@ -95,9 +696,24 @@ export default function Game300({ onBack, onNavigate }) {
   const [practiceInput, setPracticeInput] = useState('');
   const [practiceFeedback, setPracticeFeedback] = useState(null);
   const [practiceCount, setPracticeCount] = useState(0);
+  const [practiceStreak, setPracticeStreak] = useState(0);
 
-  const challenge=useUniversityGameplay('300',schoolLevel,(mode==='practice'&&practiceCount<practiceQuestionsCount&&!practiceFeedback)||(mode==='war'&&timerActive&&!isCompleted&&penaltyTime===0));
-  useEffect(()=>{if(challenge.id==='arithmetic-deadline'&&challenge.active&&challenge.seconds>=180)challenge.fail({id:'Batas 180 detik habis sebelum seluruh soal selesai.',en:'The 180-second limit expired before every question was completed.'});},[challenge]);
+  const challenge = useUniversityGameplay(
+    '300',
+    schoolLevel,
+    (mode === 'practice' && practiceCount < practiceQuestionsCount && !practiceFeedback) ||
+      (mode === 'war' && timerActive && !isCompleted && penaltyTime === 0)
+  );
+
+  useEffect(() => {
+    if (challenge.id === 'arithmetic-deadline' && challenge.active && challenge.seconds >= 180) {
+      challenge.fail({
+        id: 'Batas 180 detik habis sebelum seluruh soal selesai.',
+        en: 'The 180-second limit expired before every question was completed.',
+      });
+    }
+  }, [challenge]);
+
   // Refs
   const gridContainerRef = useRef(null);
   const inputsRef = useRef([]);
@@ -120,7 +736,6 @@ export default function Game300({ onBack, onNavigate }) {
         next.basicArithmetic = next.additionSubtraction || next.multiplicationDivision || next.mixed;
       }
 
-      // Pastikan ada setidaknya satu kategori aktif per tingkat
       const sdKeys = ['sdIntegersValue', 'sdBasicOps', 'sdProperties', 'sdGcdLcm', 'sdFractionDecimal', 'sdProportionScale', 'sdSocialBasic'];
       if (sdKeys.includes(key) && !sdKeys.some((k) => next[k])) return prev;
 
@@ -146,7 +761,7 @@ export default function Game300({ onBack, onNavigate }) {
       } else if (schoolLevel === 'smp') {
         ['smpNegComplex', 'smpExponentRoot', 'smpNumberPattern', 'smpSequences', 'smpProportions', 'smpSocialMid'].forEach((k) => (next[k] = enabled));
         if (!enabled) next.smpNegComplex = true;
-      } else if ((schoolLevel === 'sma' || schoolLevel === 'sma-plus')) {
+      } else if (schoolLevel === 'sma' || schoolLevel === 'sma-plus') {
         ['smaAdvLog', 'smaAdvSequences', 'smaInfiniteGeom', 'smaInduction', 'smaFinance'].forEach((k) => (next[k] = enabled));
         if (!enabled) next.smaAdvLog = true;
       } else {
@@ -165,7 +780,7 @@ export default function Game300({ onBack, onNavigate }) {
     (lvl = schoolLevel) => {
       let multiplier = 1;
       if (lvl === 'sma-plus') {
-        multiplier=2.25;
+        multiplier = 2.25;
       } else if (lvl === 'universitas') {
         multiplier = universityDifficulty === 'impossible' ? 3.4 : universityDifficulty === 'very-hard' ? 2.25 : 1.6;
       } else {
@@ -241,7 +856,7 @@ export default function Game300({ onBack, onNavigate }) {
           const b = g * m2;
           const ans = isGcd ? gcd(a, b) : lcm(a, b);
           return {
-            equation: `${isGcd ? (lang === 'en' ? 'GCD of' : 'FPB dari') : (lang === 'en' ? 'LCM of' : 'KPK dari')} ${a} & ${b}`,
+            equation: `${isGcd ? (lang === 'en' ? 'GCD of' : 'FPB dari') : lang === 'en' ? 'LCM of' : 'KPK dari'} ${a} & ${b}`,
             answer: ans.toString(),
           };
         } else if (cat === 'fractionDecimal') {
@@ -349,7 +964,7 @@ export default function Game300({ onBack, onNavigate }) {
       }
 
       // 3. SMA
-      if ((lvl === 'sma' || lvl === 'sma-plus')) {
+      if (lvl === 'sma' || lvl === 'sma-plus') {
         const active = [];
         if (categories.smaAdvLog) active.push('advLog');
         if (categories.smaAdvSequences) active.push('advSequences');
@@ -437,7 +1052,11 @@ export default function Game300({ onBack, onNavigate }) {
         const c = Math.floor(random() * 15) + 3;
         return { equation: `${a} + ${b} × ${c}`, answer: (a + b * c).toString() };
       } else if (cat === 'factorial') {
-        const factorial = (n) => { let out = 1; for (let i = 2; i <= n; i++) out *= i; return out; };
+        const factorial = (n) => {
+          let out = 1;
+          for (let i = 2; i <= n; i++) out *= i;
+          return out;
+        };
         const minN = universityDifficulty === 'impossible' ? 8 : universityDifficulty === 'very-hard' ? 7 : 6;
         const maxN = universityDifficulty === 'impossible' ? 10 : universityDifficulty === 'very-hard' ? 9 : 8;
         const n = minN + Math.floor(random() * (maxN - minN + 1));
@@ -451,7 +1070,7 @@ export default function Game300({ onBack, onNavigate }) {
         const powA = universityDifficulty === 'impossible' ? Math.floor(random() * 3) + 4 : Math.floor(random() * 2) + 3;
         const powB = universityDifficulty === 'hard' ? 3 : Math.floor(random() * 2) + 3;
         const bonus = Math.floor(random() * 80 * multiplier) + 20;
-        const answer = (baseA ** powA) - (baseB ** powB) + bonus;
+        const answer = baseA ** powA - baseB ** powB + bonus;
         return { equation: `${baseA}^${powA} - ${baseB}^${powB} + ${bonus}`, answer: answer.toString() };
       } else if (cat === 'root') {
         const x = Math.floor(random() * 80 + 30);
@@ -464,16 +1083,18 @@ export default function Game300({ onBack, onNavigate }) {
           { name: lang === 'en' ? 'hex' : 'heksa', b: 16 },
         ];
         const base = bases[Math.floor(random() * bases.length)];
-        let ans = val.toString(base.b).toUpperCase();
+        const ans = val.toString(base.b).toUpperCase();
         return { equation: `${val} → ${base.name}`, answer: ans };
       }
     },
     [categories, difficulty, universityDifficulty, lang, schoolLevel]
   );
 
-  const generateEquation=(lvl=schoolLevel)=>{
-    const question=baseEquation(lvl);
-    return lvl==='universitas'&&currentUniversityVariant('300')==='offset-arithmetic'?encodeArithmeticQuestion(question,2+Math.floor(random()*8)):question;
+  const generateEquation = (lvl = schoolLevel) => {
+    const question = baseEquation(lvl);
+    return lvl === 'universitas' && currentUniversityVariant('300') === 'offset-arithmetic'
+      ? encodeArithmeticQuestion(question, 2 + Math.floor(random() * 8))
+      : question;
   };
 
   // ─── PEMBERSIHAN MEMORY SAAT UNMOUNT ────────────────────────────────────────
@@ -489,8 +1110,8 @@ export default function Game300({ onBack, onNavigate }) {
   useEffect(() => {
     if (timerActive) {
       timerRef.current = setInterval(() => setTimer((t) => t + 1), 1000);
-    } else {
-      if (timerRef.current) clearInterval(timerRef.current);
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -504,7 +1125,6 @@ export default function Game300({ onBack, onNavigate }) {
         setPenaltyTime((p) => {
           if (p <= 1) {
             clearInterval(penaltyRef.current);
-            // Fokuskan kembali ke salah satu input yang salah
             setTimeout(() => {
               const firstWrong = inputsRef.current.find((input) => input && input.dataset.wrong === 'true');
               if (firstWrong) firstWrong.focus();
@@ -525,6 +1145,7 @@ export default function Game300({ onBack, onNavigate }) {
     beginGameSession('300');
     setMode('practice');
     setPracticeCount(0);
+    setPracticeStreak(0);
     setPracticeFeedback(null);
     setPracticeInput('');
     setPracticeQuestion(generateEquation());
@@ -533,13 +1154,14 @@ export default function Game300({ onBack, onNavigate }) {
 
   const submitPractice = (e) => {
     e.preventDefault();
-    if (practiceFeedback === 'correct' || !practiceQuestion) return;
+    if (practiceFeedback === 'correct' || !practiceQuestion || !practiceInput.trim()) return;
 
     const userAns = normalizeAns(practiceInput);
     const correctAns = normalizeAns(practiceQuestion.answer);
 
     if (userAns === correctAns) {
       setPracticeFeedback('correct');
+      setPracticeStreak((s) => s + 1);
       setPracticeCount((c) => {
         const nextVal = c + 1;
         if (nextVal < practiceQuestionsCount) {
@@ -548,13 +1170,21 @@ export default function Game300({ onBack, onNavigate }) {
             setPracticeInput('');
             setPracticeFeedback(null);
             setTimeout(() => practiceInputRef.current?.focus(), 50);
-          }, 800);
+          }, 650);
         }
         return nextVal;
       });
     } else {
-      if(challenge.id==='perfect-arithmetic'){challenge.fail({id:'Satu jawaban salah mengakhiri tantangan ini.',en:'One wrong answer ends this challenge.'});return;}
+      if (challenge.id === 'perfect-arithmetic') {
+        challenge.fail({
+          id: 'Satu jawaban salah mengakhiri tantangan ini.',
+          en: 'One wrong answer ends this challenge.',
+        });
+        return;
+      }
+      setPracticeStreak(0);
       setPracticeFeedback('wrong');
+      practiceInputRef.current?.select();
     }
   };
 
@@ -601,8 +1231,10 @@ export default function Game300({ onBack, onNavigate }) {
         checkWarPage();
       }
     } else if (e.key === 'ArrowDown' && qIdx < 29) {
+      e.preventDefault();
       inputsRef.current[qIdx + 1]?.focus();
     } else if (e.key === 'ArrowUp' && qIdx > 0) {
+      e.preventDefault();
       inputsRef.current[qIdx - 1]?.focus();
     }
   };
@@ -620,18 +1252,15 @@ export default function Game300({ onBack, onNavigate }) {
     }
 
     if (errors === 0) {
-      // 100% Benar!
       setPageResults((prev) => ({
         ...prev,
         [currentPageIdx]: { checked: true, errorsCount: 0 },
       }));
 
       if (currentPageIdx === pages.length - 1) {
-        // Tamat arena
         setTimerActive(false);
         setIsCompleted(true);
       } else {
-        // Pindah halaman berikutnya
         setCurrentPageIdx((p) => p + 1);
         if (gridContainerRef.current) gridContainerRef.current.scrollTop = 0;
         setTimeout(() => {
@@ -639,10 +1268,16 @@ export default function Game300({ onBack, onNavigate }) {
         }, 150);
       }
     } else {
-      if(challenge.id==='perfect-arithmetic'){challenge.fail({id:'Ada jawaban salah pada halaman yang dikirim.',en:'The submitted page contains an incorrect answer.'});return;}
-      // Ada kesalahan -> Berikan penalti 10 detik
+      if (challenge.id === 'perfect-arithmetic') {
+        challenge.fail({
+          id: 'Ada jawaban salah pada halaman yang dikirim.',
+          en: 'The submitted page contains an incorrect answer.',
+        });
+        return;
+      }
       setTotalErrorsEncountered((prev) => prev + errors);
-      setPenaltyTime(10); addClockPenalty(10000);
+      setPenaltyTime(10);
+      addClockPenalty(10000);
       setPageResults((prev) => ({
         ...prev,
         [currentPageIdx]: { checked: true, errorsCount: errors },
@@ -651,7 +1286,9 @@ export default function Game300({ onBack, onNavigate }) {
   };
 
   const handleExit = () => {
-    if(['war','practice'].includes(mode))recordGameCompletion('300',{outcome:'loss',reason:'surrender'});
+    if (['war', 'practice'].includes(mode)) {
+      recordGameCompletion('300', { outcome: 'loss', reason: 'surrender' });
+    }
     setMode(null);
     setTimerActive(false);
     setPenaltyTime(0);
@@ -684,9 +1321,6 @@ export default function Game300({ onBack, onNavigate }) {
         ];
 
   const t = {
-    title: lang === 'en' ? `${warPagesCount * 30} Arithmetic War` : `Tantangan ${warPagesCount * 30} Soal Hitung`,
-    selectLevel: lang === 'en' ? 'Select Education Level:' : 'Pilih Jenjang Pendidikan:',
-    chooseMode: lang === 'en' ? 'Choose challenge mode:' : 'Pilih mode tantangan:',
     practiceMode: lang === 'en' ? 'Practice Mode' : 'Mode Latihan',
     warMode: lang === 'en' ? 'Question Set' : 'Mode Paket Soal',
     quit: lang === 'en' ? 'Quit' : 'Keluar',
@@ -695,10 +1329,122 @@ export default function Game300({ onBack, onNavigate }) {
     clearAll: lang === 'en' ? 'Reset' : 'Reset',
   };
 
-  useGameCheckpoint('300',{mode,schoolLevel,difficulty,universityDifficulty,warPagesCount,practiceQuestionsCount,categories,timer,timerActive,pages,currentPageIdx,userAnswers,pageResults,penaltyTime,isCompleted,totalErrorsEncountered,practiceQuestion,practiceInput,practiceFeedback,practiceCount},saved=>{setMode(saved.mode);setSchoolLevel(saved.schoolLevel);setDifficulty(saved.difficulty);setUniversityDifficulty(saved.universityDifficulty);setWarPagesCount(saved.warPagesCount);setPracticeQuestionsCount(saved.practiceQuestionsCount);setCategories(saved.categories);setTimer(saved.timer);setTimerActive(saved.timerActive);setPages(saved.pages);setCurrentPageIdx(saved.currentPageIdx);setUserAnswers(saved.userAnswers);setPageResults(saved.pageResults);setPenaltyTime(saved.penaltyTime);setIsCompleted(saved.isCompleted);setTotalErrorsEncountered(saved.totalErrorsEncountered);setPracticeQuestion(saved.practiceQuestion);setPracticeInput(saved.practiceInput);setPracticeFeedback(saved.practiceFeedback);setPracticeCount(saved.practiceCount);},(mode==='war'&&!isCompleted&&penaltyTime===0)||(mode==='practice'&&!practiceFeedback),(mode==='war'&&timerActive&&!isCompleted&&penaltyTime===0)||(mode==='practice'&&!practiceFeedback));
+  useGameCheckpoint(
+    '300',
+    {
+      mode,
+      schoolLevel,
+      difficulty,
+      universityDifficulty,
+      warPagesCount,
+      practiceQuestionsCount,
+      categories,
+      timer,
+      timerActive,
+      pages,
+      currentPageIdx,
+      userAnswers,
+      pageResults,
+      penaltyTime,
+      isCompleted,
+      totalErrorsEncountered,
+      practiceQuestion,
+      practiceInput,
+      practiceFeedback,
+      practiceCount,
+    },
+    (saved) => {
+      setMode(saved.mode);
+      setSchoolLevel(saved.schoolLevel);
+      setDifficulty(saved.difficulty);
+      setUniversityDifficulty(saved.universityDifficulty);
+      setWarPagesCount(saved.warPagesCount);
+      setPracticeQuestionsCount(saved.practiceQuestionsCount);
+      setCategories(saved.categories);
+      setTimer(saved.timer);
+      setTimerActive(saved.timerActive);
+      setPages(saved.pages);
+      setCurrentPageIdx(saved.currentPageIdx);
+      setUserAnswers(saved.userAnswers);
+      setPageResults(saved.pageResults);
+      setPenaltyTime(saved.penaltyTime);
+      setIsCompleted(saved.isCompleted);
+      setTotalErrorsEncountered(saved.totalErrorsEncountered);
+      setPracticeQuestion(saved.practiceQuestion);
+      setPracticeInput(saved.practiceInput);
+      setPracticeFeedback(saved.practiceFeedback);
+      setPracticeCount(saved.practiceCount);
+    },
+    (mode === 'war' && !isCompleted && penaltyTime === 0) || (mode === 'practice' && !practiceFeedback),
+    (mode === 'war' && timerActive && !isCompleted && penaltyTime === 0) || (mode === 'practice' && !practiceFeedback)
+  );
+
+  // Daftar kategori sesuai jenjang aktif untuk render & penghitung aktif
+  const levelCategoryList =
+    schoolLevel === 'sd'
+      ? [
+          { key: 'sdIntegersValue', label: lang === 'en' ? 'Place Values (Thousands, Hundreds)' : 'Nilai Tempat (Ribuan, Ratusan)' },
+          { key: 'sdBasicOps', label: lang === 'en' ? 'Basic Operations (+, -, ×, ÷)' : 'Operasi Dasar (+, -, ×, ÷)' },
+          { key: 'sdProperties', label: lang === 'en' ? 'Algebraic Properties (Distributive)' : 'Sifat Operasi (Distributif)' },
+          { key: 'sdGcdLcm', label: lang === 'en' ? 'GCD & LCM (FPB & KPK)' : 'FPB & KPK' },
+          { key: 'sdFractionDecimal', label: lang === 'en' ? 'Fractions, Decimals, & Percentages' : 'Pecahan, Desimal, & Persen' },
+          { key: 'sdProportionScale', label: lang === 'en' ? 'Scale & Proportion' : 'Skala Peta & Perbandingan' },
+          { key: 'sdSocialBasic', label: lang === 'en' ? 'Basic Social Arithmetic (Profit/Loss)' : 'Aritmetika Sosial Dasar (Laba/Rugi)' },
+        ]
+      : schoolLevel === 'smp'
+        ? [
+            { key: 'smpNegComplex', label: lang === 'en' ? 'Negative Integers Mixed Ops' : 'Bilangan Bulat Negatif Campuran' },
+            { key: 'smpExponentRoot', label: lang === 'en' ? 'Square Roots & Powers' : 'Akar Kuadrat & Pangkat' },
+            { key: 'smpNumberPattern', label: lang === 'en' ? 'Number Patterns' : 'Pola Bilangan' },
+            { key: 'smpSequences', label: lang === 'en' ? 'Arithmetic Sequences' : 'Barisan & Deret Aritmetika' },
+            { key: 'smpProportions', label: lang === 'en' ? 'Inverse & Direct Proportions' : 'Perbandingan Senilai & Berbalik Nilai' },
+            { key: 'smpSocialMid', label: lang === 'en' ? 'Social Arithmetic (Discounts)' : 'Aritmetika Sosial (Diskon/Harga)' },
+          ]
+        : schoolLevel === 'sma' || schoolLevel === 'sma-plus'
+          ? [
+              { key: 'smaAdvLog', label: lang === 'en' ? 'Logarithms & Powers' : 'Eksponen & Logaritma' },
+              { key: 'smaAdvSequences', label: lang === 'en' ? 'Advanced Sequences' : 'Barisan & Deret Lanjut' },
+              { key: 'smaInfiniteGeom', label: lang === 'en' ? 'Infinite Geometric Series' : 'Deret Geometri Tak Hingga' },
+              { key: 'smaInduction', label: lang === 'en' ? 'Summation & Induction' : 'Notasi Sigma & Induksi' },
+              { key: 'smaFinance', label: lang === 'en' ? 'Financial Mathematics (Compound)' : 'Bunga Majemuk' },
+            ]
+          : [
+              { key: 'additionSubtraction', label: lang === 'en' ? 'Addition & Subtraction (Large)' : 'Penjumlahan & Pengurangan Besar' },
+              { key: 'multiplicationDivision', label: lang === 'en' ? 'Multiplication & Exact Division' : 'Perkalian & Pembagian' },
+              { key: 'mixed', label: lang === 'en' ? 'Mixed Arithmetic (A + B × C)' : 'Operasi Campuran (A + B × C)' },
+              { key: 'factorial', label: lang === 'en' ? 'Factorial Operations' : 'Operasi Faktorial' },
+              { key: 'exponentiation', label: lang === 'en' ? 'High Exponents' : 'Eksponen Tinggi' },
+              { key: 'root', label: lang === 'en' ? 'Square Root Extraction' : 'Penarikan Akar Kuadrat' },
+              { key: 'baseConversion', label: lang === 'en' ? 'Base Conversion (Bin, Oct, Hex)' : 'Konversi Basis (Biner, Oktal, Heksa)' },
+            ];
+
+  const activeCategoryCount = levelCategoryList.filter((item) => categories[item.key]).length;
+
+  // Hitung jumlah terisi pada halaman aktif di Mode Paket Soal
+  const filledInCurrentPage =
+    mode === 'war' && pages[currentPageIdx]
+      ? pages[currentPageIdx].reduce(
+          (acc, _, idx) => acc + (String(userAnswers[`${currentPageIdx}_${idx}`] || '').trim() ? 1 : 0),
+          0
+        )
+      : 0;
+
+  const totalWarQuestions = pages.length * 30;
+  const questionsPerMin = timer > 0 && totalWarQuestions > 0 ? Math.round((totalWarQuestions / timer) * 60) : 0;
 
   return (
-    <GameScreen universityMode={challenge} gameId="300" lang={lang} state={isCompleted || (mode === 'practice' && practiceCount >= practiceQuestionsCount) ? 'ended' : (mode || 'setup')} level={schoolLevel} onBack={onBack} onNavigate={onNavigate} onRules={() => setShowRules(true)}>
+    <GameScreen
+      universityMode={challenge}
+      gameId="300"
+      lang={lang}
+      state={isCompleted || (mode === 'practice' && practiceCount >= practiceQuestionsCount) ? 'ended' : mode || 'setup'}
+      level={schoolLevel}
+      onBack={onBack}
+      onNavigate={onNavigate}
+      onRules={() => setShowRules(true)}
+    >
+      <style>{BLITZ_STYLES}</style>
+
       <RulesModal
         isOpen={showRules}
         onClose={() => setShowRules(false)}
@@ -706,147 +1452,139 @@ export default function Game300({ onBack, onNavigate }) {
         gameName={lang === 'en' ? 'Arithmetic Blitz' : 'Blitz Aritmatika'}
       />
 
+      {challenge.id === 'arithmetic-deadline' && challenge.active && (
+        <p className="university-local-rule" role="timer">
+          {lang === 'id' ? 'Sisa waktu' : 'Time left'}: {Math.max(0, 180 - challenge.seconds)}s
+        </p>
+      )}
 
-
-      {challenge.id==='arithmetic-deadline'&&challenge.active&&<p className="university-local-rule" role="timer">{lang==='id'?'Sisa waktu':'Time left'}: {Math.max(0,180-challenge.seconds)}s</p>}
       {/* ══════════════ 1. BERANDA / PILIH MODE ══════════════ */}
       {!mode ? (
-        <SetupCard heading={lang === 'en' ? 'Find your rhythm' : 'Mulai dari ritmemu'} schoolLevel={schoolLevel} onLevelChange={setSchoolLevel} lang={lang}
-          desc={lang === 'en' ? 'Practice one question at a time, or challenge yourself to 30-300 questions in question-set mode.' : 'Latihan satu per satu, atau tantang diri dengan 30-300 soal dalam mode paket soal.'}>
-          <button className="uw-btn uw-btn-primary play-mode-button" onClick={() => { setDifficulty(schoolLevel==='sd'?'easy':schoolLevel==='sma-plus'?'hard':'medium'); setMode('practice_setup'); }}><Icon name="bolt" size={19}/><span><strong>{t.practiceMode}</strong><small>{lang === 'en' ? 'One question at a time' : 'Fokus satu soal setiap langkah'}</small></span><Icon name="arrow" size={17}/></button>
-          <button className="uw-btn uw-btn-neutral play-mode-button" onClick={() => { setDifficulty(schoolLevel==='sd'?'easy':schoolLevel==='sma-plus'?'hard':'medium'); setMode('war_setup'); }}><Icon name="trophy" size={19}/><span><strong>{t.warMode}</strong><small>{lang === 'en' ? 'A bigger challenge' : 'Tantangan yang lebih besar'}</small></span><Icon name="arrow" size={17}/></button>
+        <SetupCard
+          heading={lang === 'en' ? 'Find your rhythm' : 'Mulai dari ritmemu'}
+          schoolLevel={schoolLevel}
+          onLevelChange={setSchoolLevel}
+          lang={lang}
+          desc={
+            lang === 'en'
+              ? 'Practice one question at a time, or challenge yourself to 30-300 questions in question-set mode.'
+              : 'Latihan satu per satu, atau tantang diri dengan 30-300 soal dalam mode paket soal.'
+          }
+        >
+          <button
+            className="uw-btn uw-btn-primary play-mode-button"
+            onClick={() => {
+              setDifficulty(schoolLevel === 'sd' ? 'easy' : schoolLevel === 'sma-plus' ? 'hard' : 'medium');
+              setMode('practice_setup');
+            }}
+          >
+            <Icon name="bolt" size={19} />
+            <span>
+              <strong>{t.practiceMode}</strong>
+              <small>{lang === 'en' ? 'One question at a time' : 'Fokus satu soal setiap langkah'}</small>
+            </span>
+            <Icon name="arrow" size={17} />
+          </button>
+          <button
+            className="uw-btn uw-btn-neutral play-mode-button"
+            onClick={() => {
+              setDifficulty(schoolLevel === 'sd' ? 'easy' : schoolLevel === 'sma-plus' ? 'hard' : 'medium');
+              setMode('war_setup');
+            }}
+          >
+            <Icon name="trophy" size={19} />
+            <span>
+              <strong>{t.warMode}</strong>
+              <small>{lang === 'en' ? 'A bigger challenge' : 'Tantangan yang lebih besar'}</small>
+            </span>
+            <Icon name="arrow" size={17} />
+          </button>
         </SetupCard>
       ) : mode === 'practice_setup' || mode === 'war_setup' ? (
         /* ══════════════ 2. SETUP (PRACTICE & WAR) ══════════════ */
-        <div className="arithmetic-config" style={{ maxWidth: '580px', margin: '0 auto', padding: 'var(--uw-space-3)' }}>
-          <h3 style={{ fontSize: '2rem', color: 'var(--uw-primary)', marginBottom: '16px', textAlign: 'center', }}>
-            {mode === 'war_setup' ? (lang === 'en' ? 'QUESTION SET SETTINGS' : 'PENGATURAN PAKET SOAL') : (lang === 'en' ? 'PRACTICE CONFIGURATION' : 'PENGATURAN LATIHAN')}
-          </h3>
+        <div className="arithmetic-config blitz-setup">
+          <div className="blitz-setup-header">
+            <span className="blitz-level-pill">
+              {schoolLevel === 'sma-plus'
+                ? 'SMA+'
+                : schoolLevel === 'universitas'
+                  ? 'Universitas'
+                  : schoolLevel.toUpperCase()}
+            </span>
+            <h3>
+              {mode === 'war_setup'
+                ? lang === 'en'
+                  ? 'Question Set Settings'
+                  : 'Pengaturan Paket Soal'
+                : lang === 'en'
+                  ? 'Practice Configuration'
+                  : 'Pengaturan Latihan'}
+            </h3>
+          </div>
 
-          {/* Checklist Box */}
-          <div
-            style={{
-              backgroundColor: 'var(--uw-surface-strong)',
-              border: '1px solid var(--uw-border)',
-              borderRadius: 'var(--uw-radius-md)',
-              padding: '16px 20px',
-              marginBottom: '16px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--uw-border)', paddingBottom: '8px' }}>
-              <span style={{ fontWeight: 'bold', fontSize: '1.1rem', color: 'var(--uw-primary)', }}>
-                {lang === 'en' ? 'TOPIC CATEGORIES' : 'KATEGORI MATERI'} ({schoolLevel==='sma-plus'?'SMA+':schoolLevel==='universitas'?'Universitas':schoolLevel.toUpperCase()})
-              </span>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setAllCategories(true)}
-                  style={{ background: 'none', border: 'none', color: 'var(--uw-secondary)', fontSize: '0.82rem', cursor: 'pointer', textDecoration: 'underline' }}
-                >
+          {/* Checklist Topik */}
+          <div className="blitz-card">
+            <div className="blitz-card-head">
+              <div>
+                <strong>{lang === 'en' ? 'Topic Categories' : 'Kategori Materi'}</strong>
+                <small className="blitz-count-tag">
+                  {activeCategoryCount}/{levelCategoryList.length} {lang === 'en' ? 'selected' : 'dipilih'}
+                </small>
+              </div>
+              <div className="blitz-link-actions">
+                <button type="button" onClick={() => setAllCategories(true)}>
                   {t.selectAll}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setAllCategories(false)}
-                  style={{ background: 'none', border: 'none', color: 'var(--uw-text-muted)', fontSize: '0.82rem', cursor: 'pointer', textDecoration: 'underline' }}
-                >
+                <button type="button" onClick={() => setAllCategories(false)}>
                   {t.clearAll}
                 </button>
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {schoolLevel === 'sd' && (
-                <>
-                  <CategoryItem label={lang === 'en' ? 'Place Values (Thousands, Hundreds)' : 'Nilai Tempat (Ribuan, Ratusan)'} checked={categories.sdIntegersValue} onChange={() => toggleCategory('sdIntegersValue')} />
-                  <CategoryItem label={lang === 'en' ? 'Basic Operations (+, -, ×, ÷)' : 'Operasi Dasar (+, -, ×, ÷)'} checked={categories.sdBasicOps} onChange={() => toggleCategory('sdBasicOps')} />
-                  <CategoryItem label={lang === 'en' ? 'Algebraic Properties (Distributive)' : 'Sifat Operasi (Distributif)'} checked={categories.sdProperties} onChange={() => toggleCategory('sdProperties')} />
-                  <CategoryItem label={lang === 'en' ? 'GCD & LCM (FPB & KPK)' : 'FPB & KPK'} checked={categories.sdGcdLcm} onChange={() => toggleCategory('sdGcdLcm')} />
-                  <CategoryItem label={lang === 'en' ? 'Fractions, Decimals, & Percentages' : 'Pecahan, Desimal, & Persen'} checked={categories.sdFractionDecimal} onChange={() => toggleCategory('sdFractionDecimal')} />
-                  <CategoryItem label={lang === 'en' ? 'Scale & Proportion' : 'Skala Peta & Perbandingan'} checked={categories.sdProportionScale} onChange={() => toggleCategory('sdProportionScale')} />
-                  <CategoryItem label={lang === 'en' ? 'Basic Social Arithmetic (Profit/Loss)' : 'Aritmetika Sosial Dasar (Laba/Rugi)'} checked={categories.sdSocialBasic} onChange={() => toggleCategory('sdSocialBasic')} />
-                </>
-              )}
-
-              {schoolLevel === 'smp' && (
-                <>
-                  <CategoryItem label={lang === 'en' ? 'Negative Integers Mixed Ops' : 'Bilangan Bulat Negatif Campuran'} checked={categories.smpNegComplex} onChange={() => toggleCategory('smpNegComplex')} />
-                  <CategoryItem label={lang === 'en' ? 'Square Roots & Powers' : 'Akar Kuadrat & Pangkat'} checked={categories.smpExponentRoot} onChange={() => toggleCategory('smpExponentRoot')} />
-                  <CategoryItem label={lang === 'en' ? 'Number Patterns' : 'Pola Bilangan'} checked={categories.smpNumberPattern} onChange={() => toggleCategory('smpNumberPattern')} />
-                  <CategoryItem label={lang === 'en' ? 'Arithmetic Sequences' : 'Barisan & Deret Aritmetika'} checked={categories.smpSequences} onChange={() => toggleCategory('smpSequences')} />
-                  <CategoryItem label={lang === 'en' ? 'Inverse & Direct Proportions' : 'Perbandingan Senilai & Berbalik Nilai'} checked={categories.smpProportions} onChange={() => toggleCategory('smpProportions')} />
-                  <CategoryItem label={lang === 'en' ? 'Social Arithmetic (Discounts)' : 'Aritmetika Sosial (Diskon/Harga)'} checked={categories.smpSocialMid} onChange={() => toggleCategory('smpSocialMid')} />
-                </>
-              )}
-
-              {(schoolLevel === 'sma' || schoolLevel === 'sma-plus') && (
-                <>
-                  <CategoryItem label={lang === 'en' ? 'Logarithms & Powers' : 'Eksponen & Logaritma'} checked={categories.smaAdvLog} onChange={() => toggleCategory('smaAdvLog')} />
-                  <CategoryItem label={lang === 'en' ? 'Advanced Sequences' : 'Barisan & Deret Lanjut'} checked={categories.smaAdvSequences} onChange={() => toggleCategory('smaAdvSequences')} />
-                  <CategoryItem label={lang === 'en' ? 'Infinite Geometric Series' : 'Deret Geometri Tak Hingga'} checked={categories.smaInfiniteGeom} onChange={() => toggleCategory('smaInfiniteGeom')} />
-                  <CategoryItem label={lang === 'en' ? 'Summation & Induction' : 'Notasi Sigma & Induksi'} checked={categories.smaInduction} onChange={() => toggleCategory('smaInduction')} />
-                  <CategoryItem label={lang === 'en' ? 'Financial Mathematics (Compound)' : 'Bunga Majemuk'} checked={categories.smaFinance} onChange={() => toggleCategory('smaFinance')} />
-                </>
-              )}
-
-              {schoolLevel === 'universitas' && (
-                <>
-                  <CategoryItem label={lang === 'en' ? 'Addition & Subtraction (Large)' : 'Penjumlahan & Pengurangan Besar'} checked={categories.additionSubtraction} onChange={() => toggleCategory('additionSubtraction')} />
-                  <CategoryItem label={lang === 'en' ? 'Multiplication & Exact Division' : 'Perkalian & Pembagian'} checked={categories.multiplicationDivision} onChange={() => toggleCategory('multiplicationDivision')} />
-                  <CategoryItem label={lang === 'en' ? 'Mixed Arithmetic (A + B × C)' : 'Operasi Campuran (A + B × C)'} checked={categories.mixed} onChange={() => toggleCategory('mixed')} />
-                  <CategoryItem label={lang === 'en' ? 'Factorial Operations' : 'Operasi Faktorial'} checked={categories.factorial} onChange={() => toggleCategory('factorial')} />
-                  <CategoryItem label={lang === 'en' ? 'High Exponents' : 'Eksponen Tinggi'} checked={categories.exponentiation} onChange={() => toggleCategory('exponentiation')} />
-                  <CategoryItem label={lang === 'en' ? 'Square Root Extraction' : 'Penarikan Akar Kuadrat'} checked={categories.root} onChange={() => toggleCategory('root')} />
-                  <CategoryItem label={lang === 'en' ? 'Base Conversion (Bin, Oct, Hex)' : 'Konversi Basis (Biner, Oktal, Heksa)'} checked={categories.baseConversion} onChange={() => toggleCategory('baseConversion')} />
-                </>
-              )}
+            <div className="blitz-topic-grid">
+              {levelCategoryList.map((item) => (
+                <CategoryItem
+                  key={item.key}
+                  label={item.label}
+                  checked={Boolean(categories[item.key])}
+                  onChange={() => toggleCategory(item.key)}
+                />
+              ))}
             </div>
           </div>
 
-          {/* Slider & Difficulty */}
-          <div
-            style={{
-              backgroundColor: 'var(--uw-surface-strong)',
-              border: '1px solid var(--uw-border)',
-              borderRadius: 'var(--uw-radius-md)',
-              padding: '16px 20px',
-              marginBottom: '20px',
-            }}
-          >
+          {/* Slider Jumlah Soal */}
+          <div className="blitz-card">
             {mode === 'war_setup' ? (
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>
-                    ⚔️ {lang === 'en' ? 'Total Questions:' : 'Total Jumlah Soal:'}
+              <div className="blitz-slider-block">
+                <div className="blitz-slider-top">
+                  <span className="blitz-slider-label">
+                    <Icon name="trophy" size={16} />
+                    {lang === 'en' ? 'Total Questions' : 'Total Jumlah Soal'}
                   </span>
-                  <span style={{ fontSize: '1.4rem', color: 'var(--uw-primary)' }}>
-                    {warPagesCount * 30} ({warPagesCount} {lang === 'en' ? 'Pages' : 'Halaman'})
-                  </span>
+                  <div className="blitz-slider-value">
+                    <strong>{warPagesCount * 30}</strong>
+                    <small>
+                      ({warPagesCount} {lang === 'en' ? 'Pages × 30 Qs' : 'Halaman × 30 Soal'})
+                    </small>
+                  </div>
                 </div>
                 <input
                   type="range"
                   min="1"
                   max="10"
                   step="1"
+                  className="blitz-range"
                   value={warPagesCount}
                   onChange={(e) => setWarPagesCount(parseInt(e.target.value, 10))}
-                  style={{ width: '100%', cursor: 'pointer' }}
                 />
-                <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
+                <div className="blitz-presets">
                   {[1, 2, 3, 5, 10].map((p) => (
                     <button
                       key={p}
                       type="button"
+                      className={`blitz-preset-btn ${warPagesCount === p ? 'is-active' : ''}`}
                       onClick={() => setWarPagesCount(p)}
-                      style={{
-                        padding: '4px 10px',
-                        fontSize: '0.85rem',
-                        borderRadius: '4px',
-                        border: '1px solid var(--uw-border)',
-                        backgroundColor: warPagesCount === p ? 'var(--uw-primary)' : 'var(--uw-bg)',
-                        color: warPagesCount === p ? '#ffffff' : 'var(--uw-text)',
-                        cursor: 'pointer',
-                        }}
                     >
                       {p * 30} {lang === 'en' ? 'Qs' : 'Soal'}
                     </button>
@@ -854,50 +1592,72 @@ export default function Game300({ onBack, onNavigate }) {
                 </div>
               </div>
             ) : (
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>
-                    🎯 {lang === 'en' ? 'Practice Questions:' : 'Jumlah Soal Latihan:'}
+              <div className="blitz-slider-block">
+                <div className="blitz-slider-top">
+                  <span className="blitz-slider-label">
+                    <Icon name="bolt" size={16} />
+                    {lang === 'en' ? 'Practice Questions' : 'Jumlah Soal Latihan'}
                   </span>
-                  <span style={{ fontSize: '1.4rem', color: 'var(--uw-primary)' }}>
-                    {practiceQuestionsCount}
-                  </span>
+                  <div className="blitz-slider-value">
+                    <strong>{practiceQuestionsCount}</strong>
+                    <small>{lang === 'en' ? 'questions' : 'soal'}</small>
+                  </div>
                 </div>
                 <input
                   type="range"
                   min="5"
                   max="50"
                   step="5"
+                  className="blitz-range"
                   value={practiceQuestionsCount}
                   onChange={(e) => setPracticeQuestionsCount(parseInt(e.target.value, 10))}
-                  style={{ width: '100%', cursor: 'pointer' }}
                 />
+                <div className="blitz-presets">
+                  {[10, 20, 30, 50].map((cnt) => (
+                    <button
+                      key={cnt}
+                      type="button"
+                      className={`blitz-preset-btn ${practiceQuestionsCount === cnt ? 'is-active' : ''}`}
+                      onClick={() => setPracticeQuestionsCount(cnt)}
+                    >
+                      {cnt} {lang === 'en' ? 'Qs' : 'Soal'}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
-
-
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <button className="uw-btn uw-btn-neutral" style={{ flex: 1 }} onClick={() => setMode(null)}>
+          <div className="blitz-setup-footer">
+            <button type="button" className="uw-btn uw-btn-neutral" onClick={() => setMode(null)}>
               {lang === 'en' ? 'Back' : 'Kembali'}
             </button>
             <button
+              type="button"
               className="uw-btn uw-btn-primary"
-              style={{ flex: 1, padding: '12px', fontSize: '1.15rem', }}
               onClick={mode === 'war_setup' ? startWarMode : startPracticeMode}
             >
-              {mode === 'war_setup' ? (lang === 'en' ? 'START QUESTION SET' : 'MULAI PAKET SOAL') : (lang === 'en' ? 'START PRACTICE' : 'MULAI LATIHAN')}
+              {mode === 'war_setup'
+                ? lang === 'en'
+                  ? 'Start Question Set'
+                  : 'Mulai Paket Soal'
+                : lang === 'en'
+                  ? 'Start Practice'
+                  : 'Mulai Latihan'}
             </button>
           </div>
         </div>
       ) : mode === 'practice' ? (
         /* ══════════════ 3. MODE LATIHAN ══════════════ */
-        <div style={{ maxWidth: '520px', margin: '0 auto', textAlign: 'center', padding: 'var(--uw-space-4) 0' }}>
+        <div className="blitz-practice-wrap">
           {practiceCount >= practiceQuestionsCount ? (
             <SoloEndCard
               heading={lang === 'en' ? 'PRACTICE COMPLETE!' : 'LATIHAN SELESAI!'}
-              subtext={lang === 'en' ? `Solved ${practiceQuestionsCount} problems successfully.` : `Berhasil menyelesaikan ${practiceQuestionsCount} soal latihan.`}
+              subtext={
+                lang === 'en'
+                  ? `Solved ${practiceQuestionsCount} problems successfully.`
+                  : `Berhasil menyelesaikan ${practiceQuestionsCount} soal latihan.`
+              }
               onBack={handleExit}
               onPlayAgain={startPracticeMode}
               playAgainLabel={lang === 'en' ? 'Practice Again' : 'Latihan Lagi'}
@@ -905,73 +1665,98 @@ export default function Game300({ onBack, onNavigate }) {
             />
           ) : (
             <div>
-              <div style={{ marginBottom: '14px', fontSize: '1rem', fontWeight: 600, color: 'var(--uw-text-muted)' }}>
-                {lang === 'en' ? `Question ${practiceCount + 1} of ${practiceQuestionsCount}` : `Soal ${practiceCount + 1} dari ${practiceQuestionsCount}`}
+              {/* Header Progres & Streak */}
+              <div className="blitz-practice-meta">
+                <span className="blitz-progress-label">
+                  {lang === 'en'
+                    ? `Question ${practiceCount + 1} of ${practiceQuestionsCount}`
+                    : `Soal ${practiceCount + 1} dari ${practiceQuestionsCount}`}
+                </span>
+                {practiceStreak >= 2 && (
+                  <span className="blitz-streak-badge">
+                    {lang === 'en' ? `${practiceStreak} streak` : `${practiceStreak} beruntun`}
+                  </span>
+                )}
+              </div>
+
+              <div className="blitz-progress-track" aria-hidden="true">
+                <div
+                  className="blitz-progress-fill"
+                  style={{ width: `${Math.round((practiceCount / practiceQuestionsCount) * 100)}%` }}
+                />
               </div>
 
               {practiceQuestion && (
-                <form className="arithmetic-practice"
+                <form
+                  className={`arithmetic-practice blitz-practice-card ${
+                    practiceFeedback === 'correct'
+                      ? 'is-correct'
+                      : practiceFeedback === 'wrong'
+                        ? 'is-wrong'
+                        : ''
+                  }`}
                   onSubmit={submitPractice}
-                  style={{
-                    backgroundColor: 'var(--uw-surface-strong)',
-                    padding: '28px 24px',
-                    borderRadius: 'var(--uw-radius-md)',
-                    border: '1px solid var(--uw-border)',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
-                  }}
                 >
-                  <div
-                    style={{
-                      fontSize: '2.4rem',
-                      fontWeight: 'bold',
-                      color: 'var(--uw-primary)',
-                      marginBottom: '20px',
-                      }}
-                  >
-                    {practiceQuestion.equation} = ?
+                  <div className="blitz-eq-display">
+                    <span>{practiceQuestion.equation}</span>
+                    <span className="blitz-eq-equals">= ?</span>
                   </div>
 
-                  <input
-                    ref={practiceInputRef}
-                    type="text"
-                    inputMode="text"
-                    autoComplete="off"
-                    placeholder={lang === 'en' ? 'Type your answer' : 'Ketik jawaban Anda'}
-                    value={practiceInput}
-                    onChange={(e) => setPracticeInput(e.target.value)}
-                    disabled={practiceFeedback === 'correct'}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      fontSize: '1.4rem',
-                      textAlign: 'center',
-                      borderRadius: 'var(--uw-radius-sm)',
-                      border: '2px solid var(--uw-border)',
-                      outline: 'none',
-                      backgroundColor: 'var(--uw-bg)',
-                      color: 'var(--uw-text)',
-                      marginBottom: '16px',
-                    }}
-                  />
+                  <div className="blitz-input-wrap">
+                    <input
+                      ref={practiceInputRef}
+                      type="text"
+                      inputMode="text"
+                      autoComplete="off"
+                      className="blitz-practice-input"
+                      placeholder={lang === 'en' ? 'Type your answer' : 'Ketik jawaban Anda'}
+                      value={practiceInput}
+                      onChange={(e) => {
+                        setPracticeInput(e.target.value);
+                        if (practiceFeedback === 'wrong') setPracticeFeedback(null);
+                      }}
+                      disabled={practiceFeedback === 'correct'}
+                    />
+                    {practiceInput && practiceFeedback !== 'correct' && (
+                      <button
+                        type="button"
+                        className="blitz-clear-input"
+                        onClick={() => {
+                          setPracticeInput('');
+                          practiceInputRef.current?.focus();
+                        }}
+                        aria-label={lang === 'en' ? 'Clear answer' : 'Hapus jawaban'}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
 
                   {practiceFeedback && (
                     <div
-                      style={{
-                        fontSize: '1.15rem',
-                        fontWeight: 'bold',
-                        marginBottom: '16px',
-                        color: practiceFeedback === 'correct' ? 'var(--uw-success)' : 'var(--uw-danger)',
-                      }}
+                      className={`blitz-feedback-pill ${
+                        practiceFeedback === 'correct' ? 'is-correct' : 'is-wrong'
+                      }`}
                     >
-                      {practiceFeedback === 'correct' ? (lang === 'en' ? '✓ Correct!' : '✓ Benar!') : (lang === 'en' ? '✕ Incorrect, try again!' : '✕ Belum tepat, coba lagi!')}
+                      {practiceFeedback === 'correct'
+                        ? lang === 'en'
+                          ? '✓ Correct!'
+                          : '✓ Benar!'
+                        : lang === 'en'
+                          ? '✕ Incorrect, try again!'
+                          : '✕ Belum tepat, coba lagi!'}
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <button type="button" className="uw-btn uw-btn-neutral" style={{ flex: 1 }} onClick={handleExit}>
+                  <div className="blitz-practice-actions">
+                    <button type="button" className="uw-btn uw-btn-neutral" onClick={handleExit}>
                       {t.quit}
                     </button>
-                    <button type="submit" className="uw-btn uw-btn-primary" style={{ flex: 1 }}>
+                    <button
+                      type="submit"
+                      className="uw-btn uw-btn-primary"
+                      disabled={!practiceInput.trim() || practiceFeedback === 'correct'}
+                    >
                       {t.submit}
                     </button>
                   </div>
@@ -982,47 +1767,58 @@ export default function Game300({ onBack, onNavigate }) {
         </div>
       ) : (
         /* ══════════════ 4. MODE ARENA (300 QUESTIONS WAR) ══════════════ */
-        <div>
+        <div className="blitz-war-wrap">
           {/* Header Bar Arena */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              backgroundColor: 'var(--uw-primary)',
-              color: '#ffffff',
-              padding: '12px 18px',
-              borderRadius: 'var(--uw-radius-sm)',
-              marginBottom: '16px',
-            }}
-          >
-            <div style={{ fontSize: '1.15rem', }}>
-              {lang === 'en' ? 'PAGE' : 'HALAMAN'} {currentPageIdx + 1} / {pages.length} &nbsp;·&nbsp;
-              <span style={{ opacity: 0.8 }}>
-                {lang === 'en' ? 'Q' : 'Soal'} {currentPageIdx * 30 + 1}–{currentPageIdx * 30 + 30}
+          <div className="blitz-war-header">
+            <div className="blitz-war-title">
+              <div className="blitz-war-page-badge">
+                {lang === 'en' ? 'PAGE' : 'HALAMAN'} {currentPageIdx + 1} / {pages.length}
+              </div>
+              <span className="blitz-war-range">
+                {lang === 'en' ? 'Questions' : 'Soal'} {currentPageIdx * 30 + 1}–{currentPageIdx * 30 + 30}
               </span>
+              {!isCompleted && (
+                <span className={`blitz-war-filled ${filledInCurrentPage === 30 ? 'is-ready' : ''}`}>
+                  {lang === 'en' ? `Filled ${filledInCurrentPage}/30` : `Terisi ${filledInCurrentPage}/30`}
+                </span>
+              )}
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 'bold', }}>
-              ⏱ {formatTime(timer)}
+
+            <div className="blitz-war-timer">
+              <Icon name="clock" size={18} />
+              <span>{formatTime(timer)}</span>
             </div>
           </div>
 
-          {/* Banner Penalti */}
+          {/* Stepper Halaman (1..N) */}
+          {pages.length > 1 && !isCompleted && (
+            <div className="blitz-page-stepper" aria-label={lang === 'en' ? 'Page progress' : 'Progres halaman'}>
+              {pages.map((_, pIdx) => {
+                const isDone = pIdx < currentPageIdx || isCompleted;
+                const isCurrent = pIdx === currentPageIdx && !isCompleted;
+                return (
+                  <span
+                    key={pIdx}
+                    className={`blitz-step-pill ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
+                  >
+                    {isDone ? '✓' : pIdx + 1}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Banner Penalti dengan Countdown Bar */}
           {penaltyTime > 0 && (
-            <div
-              style={{
-                backgroundColor: 'var(--uw-danger)',
-                color: '#ffffff',
-                padding: '12px',
-                borderRadius: 'var(--uw-radius-sm)',
-                textAlign: 'center',
-                fontWeight: 'bold',
-                fontSize: '1.2rem',
-                marginBottom: '16px',
-                boxShadow: '0 0 16px rgba(220, 38, 38, 0.4)',
-              }}
-            >
-              ⚠️ {lang === 'en' ? `WRONG ANSWERS! LOCKED FOR ${penaltyTime}s` : `ADA JAWABAN SALAH! INPUT TERKUNCI ${penaltyTime} DETIK`}
+            <div className="blitz-penalty-banner" role="alert">
+              <div className="blitz-penalty-text">
+                {lang === 'en'
+                  ? `Wrong answers detected! Inputs locked for ${penaltyTime}s`
+                  : `Ada jawaban salah! Input terkunci ${penaltyTime} detik`}
+              </div>
+              <div className="blitz-penalty-bar" aria-hidden="true">
+                <div className="blitz-penalty-fill" style={{ width: `${(penaltyTime / 10) * 100}%` }} />
+              </div>
             </div>
           )}
 
@@ -1033,95 +1829,55 @@ export default function Game300({ onBack, onNavigate }) {
                 heading={lang === 'en' ? 'QUESTION SET COMPLETE!' : 'PAKET SOAL SELESAI!'}
                 subtext={
                   lang === 'en'
-                    ? `You finished all ${pages.length * 30} arithmetic problems in ${formatTime(timer)} with ${totalErrorsEncountered} errors penalty!`
-                    : `Anda menyelesaikan seluruh ${pages.length * 30} soal hitungan dalam waktu ${formatTime(timer)} dengan total ${totalErrorsEncountered} penalti kesalahan!`
+                    ? `You finished all ${totalWarQuestions} arithmetic problems in ${formatTime(timer)} with ${totalErrorsEncountered} error penalties.`
+                    : `Anda menyelesaikan seluruh ${totalWarQuestions} soal hitungan dalam waktu ${formatTime(timer)} dengan total ${totalErrorsEncountered} penalti kesalahan.`
                 }
                 onBack={handleExit}
                 onPlayAgain={startWarMode}
                 playAgainLabel={lang === 'en' ? 'Restart question set' : 'Ulang paket soal'}
                 lang={lang}
+                stats={[
+                  { label: lang === 'en' ? 'Total Time' : 'Total Waktu', value: formatTime(timer) },
+                  { label: lang === 'en' ? 'Speed' : 'Kecepatan', value: `${questionsPerMin} ${lang === 'en' ? 'Q/min' : 'soal/mnt'}` },
+                  { label: lang === 'en' ? 'Penalties' : 'Penalti', value: totalErrorsEncountered },
+                ]}
               />
             </div>
           ) : (
             /* Grid 30 Soal per Halaman */
             <div>
-              <div
-                ref={gridContainerRef} className="arithmetic-question-grid"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
-                  gap: '10px',
-                  maxHeight: '520px',
-                  overflowY: 'auto',
-                  padding: '12px',
-                  backgroundColor: 'var(--uw-bg-strong)',
-                  borderRadius: 'var(--uw-radius-md)',
-                  border: '1px solid var(--uw-border)',
-                  marginBottom: '16px',
-                }}
-              >
+              <div ref={gridContainerRef} className="arithmetic-question-grid blitz-q-grid">
                 {pages[currentPageIdx]?.map((q, idx) => {
                   const key = `${currentPageIdx}_${idx}`;
+                  const val = userAnswers[key] || '';
+                  const isFilled = String(val).trim().length > 0;
                   const isChecked = pageResults[currentPageIdx]?.checked;
-                  const isWrong = isChecked && normalizeAns(userAnswers[key]) !== normalizeAns(q.answer);
+                  const isWrong = isChecked && normalizeAns(val) !== normalizeAns(q.answer);
 
                   return (
                     <div
                       key={idx}
-                      style={{
-                        backgroundColor: isWrong ? '#fee2e2' : 'var(--uw-surface-strong)',
-                        border: isWrong ? '2px solid var(--uw-danger)' : '1px solid var(--uw-border)',
-                        borderRadius: 'var(--uw-radius-sm)',
-                        padding: '8px 10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '6px',
-                        transition: 'background-color 0.2s',
-                      }}
+                      className={`blitz-q-card ${isWrong ? 'is-wrong' : isFilled ? 'is-filled' : ''}`}
                     >
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '0.72rem', color: 'var(--uw-text-muted)', fontWeight: 'bold' }}>
-                          #{idx + 1}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: '1rem',
-                            fontWeight: 'bold',
-                            color: 'var(--uw-primary)',
-                            maxWidth: '100%',
-                            whiteSpace: 'normal',
-                            overflowWrap: 'anywhere',
-                          }}
-                          title={q.equation}
-                        >
+                      <div className="blitz-q-left">
+                        <span className="blitz-q-num">#{idx + 1}</span>
+                        <span className="blitz-q-eq" title={q.equation}>
                           {q.equation}
                         </span>
                       </div>
 
                       <input
                         ref={(el) => (inputsRef.current[idx] = el)}
-                        aria-label={`${lang === "en" ? "Answer" : "Jawaban"} ${idx + 1}: ${q.equation}`}
+                        aria-label={`${lang === 'en' ? 'Answer' : 'Jawaban'} ${idx + 1}: ${q.equation}`}
                         data-wrong={isWrong ? 'true' : 'false'}
                         type="text"
                         inputMode="text"
                         autoComplete="off"
                         disabled={penaltyTime > 0}
-                        value={userAnswers[key] || ''}
+                        value={val}
+                        className="blitz-q-input"
                         onChange={(e) => handleWarInput(currentPageIdx, idx, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(e, idx)}
-                        style={{
-                          width: '72px',
-                          padding: '6px 4px',
-                          textAlign: 'center',
-                          borderRadius: '4px',
-                          border: isWrong ? '1px solid var(--uw-danger)' : '1px solid var(--uw-border)',
-                          fontSize: '1rem',
-                          fontWeight: 'bold',
-                          outline: 'none',
-                          backgroundColor: penaltyTime > 0 ? 'rgba(0,0,0,0.05)' : '#ffffff',
-                          color: 'var(--uw-text)',
-                        }}
                       />
                     </div>
                   );
@@ -1129,29 +1885,34 @@ export default function Game300({ onBack, onNavigate }) {
               </div>
 
               {/* Panel Bawah Arena */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                <button className="uw-btn uw-btn-neutral" onClick={handleExit}>
+              <div className="blitz-war-footer">
+                <button type="button" className="uw-btn uw-btn-neutral" onClick={handleExit}>
                   {lang === 'en' ? 'Surrender / Exit' : 'Menyerah / Keluar'}
                 </button>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div className="blitz-war-submit-group">
                   {pageResults[currentPageIdx]?.checked && pageResults[currentPageIdx].errorsCount > 0 && (
-                    <span style={{ color: 'var(--uw-danger)', fontWeight: 'bold', fontSize: '0.95rem' }}>
-                      ⚠️ {pageResults[currentPageIdx].errorsCount} {lang === 'en' ? 'errors on this page' : 'jawaban salah'}
+                    <span className="blitz-error-summary">
+                      {pageResults[currentPageIdx].errorsCount}{' '}
+                      {lang === 'en' ? 'errors on this page' : 'jawaban salah'}
+                    </span>
+                  )}
+
+                  {filledInCurrentPage < 30 && penaltyTime === 0 && (
+                    <span className="blitz-unfilled-hint">
+                      {lang === 'en'
+                        ? `${30 - filledInCurrentPage} empty`
+                        : `${30 - filledInCurrentPage} kosong`}
                     </span>
                   )}
 
                   <button
-                    className="uw-btn uw-btn-primary"
+                    type="button"
+                    className="uw-btn uw-btn-primary blitz-submit-page-btn"
                     onClick={checkWarPage}
                     disabled={penaltyTime > 0}
-                    style={{
-                      padding: '12px 28px',
-                      fontSize: '1.2rem',
-                      opacity: penaltyTime > 0 ? 0.6 : 1,
-                    }}
                   >
-                    {lang === 'en' ? `SUBMIT PAGE ${currentPageIdx + 1}` : `KIRIM HALAMAN ${currentPageIdx + 1}`}
+                    {lang === 'en' ? `Submit Page ${currentPageIdx + 1}` : `Kirim Halaman ${currentPageIdx + 1}`}
                   </button>
                 </div>
               </div>
@@ -1165,15 +1926,9 @@ export default function Game300({ onBack, onNavigate }) {
 
 // Komponen Pembantu Item Checkbox
 function CategoryItem({ label, checked, onChange }) {
-
   return (
-    <label className="arithmetic-topic" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.95rem', color: 'var(--uw-text)', cursor: 'pointer' }}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onChange}
-        style={{ width: '17px', height: '17px', cursor: 'pointer', accentColor: 'var(--uw-primary)' }}
-      />
+    <label className={`arithmetic-topic blitz-topic-card ${checked ? 'is-checked' : ''}`}>
+      <input type="checkbox" checked={checked} onChange={onChange} />
       <span>{label}</span>
     </label>
   );

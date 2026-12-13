@@ -4,7 +4,7 @@ import {
   LEARN_TRACKS, getTrack, getChapter, gradeBank, quizQuestions, drawRandom, drawFresh, shuffleOptions,
   withStudied, withPractice, withQuiz, withUjian, ujianEntry, trackSummary, UJIAN_OPTIONS,
   UJIAN_BAB_OPTIONS, withUjianBab, ujianBabEntry,
-} from '../src/data/learnContent.js';
+} from '../src/data/learn/learnContent.js';
 
 const seenChapters = new Set();
 // Matematika SD v1.28.0: 5-6 bab per kelas (Fase A/B/C).

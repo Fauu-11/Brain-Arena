@@ -82,12 +82,12 @@ test('ten new games support every level, all 30 Universitas rules and complete p
     if (id.endsWith('/utils/sessionClock.js')) return clockSource.slice(0, clockSource.indexOf('export function gameTimeout')) + 'export function gameTimeout(callback){return globalThis.__extraTimers.schedule(callback);}';
   } }] });
   try {
-    const games = await server.ssrLoadModule('/src/games/ExtraGames2.jsx');
+    const names = { kenken: 'GameKenken', hitori: 'GameHitori', nurikabe: 'GameNurikabe', sokoban: 'GameSokoban', wordle: 'GameWordle', hanoi: 'GameHanoi', takuzu: 'GameTakuzu', numberlink: 'GameNumberlink', battleship: 'GameBattleship', anagram: 'GameAnagram' };
+    const games = Object.fromEntries(await Promise.all(Object.values(names).map(async name => [name, (await server.ssrLoadModule(`/src/games/${name}.jsx`))[name]])));
     const engine = await server.ssrLoadModule('/src/utils/universityGameplay.js');
     const cp = await server.ssrLoadModule('/src/utils/gameCheckpoint.js');
     const rng = await server.ssrLoadModule('/src/utils/competitive.js');
     const logic = await server.ssrLoadModule('/src/utils/newGames2.js');
-    const names = { kenken: 'GameKenken', hitori: 'GameHitori', nurikabe: 'GameNurikabe', sokoban: 'GameSokoban', wordle: 'GameWordle', hanoi: 'GameHanoi', takuzu: 'GameTakuzu', numberlink: 'GameNumberlink', battleship: 'GameBattleship', anagram: 'GameAnagram' };
     const click = async node => act(async () => node.props.onClick());
     const keypadDigit = async digit => {
       const pad = renderer.root.findByProps({ className: 'extra-keypad' });

@@ -49,6 +49,7 @@ test('all 36 Universitas variations change their game input, board, visibility, 
    // The actual setup's capture handler starts the session before its target button runs.
    const start=async()=>{
     const buttons=renderer.root.findAll(n=>n.type==='button'&&String(n.props.className).includes('uw-btn-primary'));
+
     const alternate=['prime','mnm'].includes(gid)?renderer.root.findAll(n=>n.type==='button'&&String(n.props.className).includes('uw-btn-secondary'))[0]:null;
     const actions=renderer.root.findAllByProps({className:'play-setup-actions'})[0];
     await act(async()=>{actions?.props.onClickCapture({target:{closest:()=>true}});(alternate||buttons[0]).props.onClick();});
@@ -63,8 +64,9 @@ test('all 36 Universitas variations change their game input, board, visibility, 
      const walls=before.maze[before.position],direction=[['up',1],['right',2],['down',4],['left',8]].find(([,bit])=>walls&bit)[0];
      await act(async()=>renderer.root.findByProps({className:direction}).props.onClick());assert.equal(failures.length,1);
     }else if(variant.id==='vanishing-walls'){
-     await seconds(8);assert.ok(renderer.root.findAll(n=>String(n.props.className).startsWith('maze-cell')).every(n=>!JSON.stringify(n.props.style).includes('#75628a')));
-     await seconds(60);assert.ok(renderer.root.findAll(n=>String(n.props.className).startsWith('maze-cell')).some(n=>JSON.stringify(n.props.style).includes('#75628a')));
+     const wallBorders=()=>renderer.root.findAll(n=>String(n.props.className).startsWith('maze-cell')).flatMap(n=>Object.values(n.props.style||{}));
+     await seconds(8);assert.ok(wallBorders().every(border=>border.includes('transparent')));
+     await seconds(60);assert.ok(wallBorders().some(border=>border.includes('solid')&&!border.includes('transparent')));
     }else{await seconds(20);const after=saved().state;assert.notDeepEqual(after.maze,before.maze);assert.equal(after.position,before.position);assert.equal(after.target,before.target);}
    }
    if(gid==='game2048'){
@@ -72,7 +74,7 @@ test('all 36 Universitas variations change their game input, board, visibility, 
     if(variant.id==='heavy-spawn'){
      await act(async()=>renderer.root.findByProps({'aria-label':'Kanan'}).props.onClick());assert.equal(saved().state.session.board.filter(v=>v===4).length,1);
     }else if(variant.id==='hidden-values'){
-     await seconds(6);assert.ok(renderer.root.findByProps({className:'g2048-board'}).findAll(n=>n.type==='div'&&n.children.includes('?')).length);
+     await seconds(6);assert.ok(renderer.root.find(n=>String(n.props.className).split(/\s+/).includes('g2048-board')).findAll(n=>n.type==='div'&&n.children.includes('?')).length);
     }else{
      const before=saved().state.session.moves;await act(async()=>renderer.root.findByProps({'aria-label':'Atas'}).props.onClick());assert.equal(saved().state.session.moves,before);await seconds(20);assert.equal(renderer.root.findByProps({'aria-label':'Kanan'}).props.disabled,true);
     }
@@ -82,7 +84,7 @@ test('all 36 Universitas variations change their game input, board, visibility, 
     if(variant.id==='permanent-ink'){
      await act(async()=>board[0].props.onClick());await act(async()=>cells('nonogram-grid')[0].props.onContextMenu({preventDefault:noop}));assert.equal(saved().state.session.marks[0],1);
     }else if(variant.id==='hidden-clues'){
-     await seconds(10);assert.ok(renderer.root.findByProps({className:'nonogram-col-clues'}).findAllByType('span').every(n=>n.children[0]==='·'));
+     await seconds(10);assert.ok(renderer.root.find(n=>String(n.props.className).split(/\s+/).includes('nonogram-col-clues')).findAllByType('span').every(n=>n.children[0]==='·'));
     }else{
      await act(async()=>board[0].props.onClick());const before=saved().state.session;await seconds(20);assert.deepEqual(saved().state.session.puzzle.cells,[...before.puzzle.cells].reverse());assert.equal(saved().state.session.marks.at(-1),1);
     }
@@ -99,7 +101,7 @@ test('all 36 Universitas variations change their game input, board, visibility, 
     if(variant.id==='perfect-entry'){
      await act(async()=>renderer.root.findByProps({'data-sudoku-cell':index}).props.onClick());
      const wrong=before.solution[index]%9+1;
-     await act(async()=>cells('sudoku-keypad').find(n=>n.children.some(value=>String(value)===String(wrong))).props.onClick());assert.equal(failures.length,1);
+     await act(async()=>cells('sudoku-keypad').find(n=>n.type==='button'&&String(n.props.className).includes('sudoku-key')&&String(n.findAllByType('span')[0].children[0])===String(wrong)).props.onClick());assert.equal(failures.length,1);
     }else if(variant.id==='fading-entries'){
      await restore(s=>{s.userAnswers[index]='5';s.selectedCell=null;});await seconds(3);assert.ok(renderer.root.findByProps({'data-sudoku-cell':index}).props['aria-label'].endsWith('·'));
     }else{await seconds(20);assert.deepEqual(saved().state.solution,[...before.solution].reverse());assert.deepEqual(saved().state.cluesMask,[...before.cluesMask].reverse());}
@@ -162,7 +164,8 @@ test('all 36 Universitas variations change their game input, board, visibility, 
    }
    if(gid==='300'){
     if(variant.id==='perfect-arithmetic'){
-     await act(async()=>renderer.root.findByProps({className:'arithmetic-practice'}).findByType('input').props.onChange({target:{value:'wrong'}}));await act(async()=>renderer.root.findByProps({className:'arithmetic-practice'}).props.onSubmit({preventDefault:noop}));assert.equal(failures.length,1);
+     const practiceForm=renderer.root.find(n=>n.type==='form'&&String(n.props.className).split(/\s+/).includes('arithmetic-practice'));
+     await act(async()=>practiceForm.findByType('input').props.onChange({target:{value:'wrong'}}));await act(async()=>practiceForm.props.onSubmit({preventDefault:noop}));assert.equal(failures.length,1);
     }else if(variant.id==='offset-arithmetic'){assert.ok(saved().state.practiceQuestion.offset>=2);}
     else{await seconds(180);assert.equal(failures.length,1);}
    }

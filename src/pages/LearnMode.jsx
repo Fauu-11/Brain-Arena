@@ -13,7 +13,7 @@ import {
   getTrack, getChapter, loadProgress, saveProgress, gradeBank, quizQuestions, drawFresh, shuffleOptions, trackKey, levelGrades,
   withStudied, withPractice, withQuiz, withUjian, ujianEntry, trackSummary,
   withUjianBab,
-} from '../data/learnContent.js';
+} from '../data/learn/learnContent.js';
 import Icon from '../components/Icon.jsx';
 import LearnAnimation from '../components/LearnAnimation.jsx';
 import { LearnArtwork } from '../components/Artwork.jsx';

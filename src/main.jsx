@@ -1,13 +1,13 @@
 import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './index.css';
-import './arena.css';
-import './game-theme.css';
-import './theme.css';
-import './page-dark.css';
-import './game-dark.css';
-import './responsive.css';
-import './simple.css';
+import './styles/index.css';
+import './styles/arena.css';
+import './styles/game-theme.css';
+import './styles/theme.css';
+import './styles/page-dark.css';
+import './styles/game-dark.css';
+import './styles/responsive.css';
+import './styles/simple.css';
 import App from './App.jsx';
 createRoot(document.getElementById('root')).render(<StrictMode><App/></StrictMode>);
 

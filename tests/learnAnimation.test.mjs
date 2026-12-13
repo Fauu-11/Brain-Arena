@@ -79,7 +79,7 @@ test('every animation frame value parses to finite numbers', { timeout: 30000 },
   setupGlobals();
   const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, server: { middlewareMode: true, hmr: false, ws: false } });
   try {
-    const { LEARN_TRACKS } = await server.ssrLoadModule('/src/data/learnContent.js');
+    const { LEARN_TRACKS } = await server.ssrLoadModule('/src/data/learn/learnContent.js');
     const anim = await server.ssrLoadModule('/src/components/LearnAnimation.jsx');
     const allFinite = v => v === null || (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' || (Array.isArray(v) ? v.every(p => Object.values(p).every(allFinite)) : false));
     let checked = 0;

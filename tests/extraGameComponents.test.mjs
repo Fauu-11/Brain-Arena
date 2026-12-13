@@ -8,9 +8,10 @@ test('five new games support every level, all 15 Universitas rules and complete 
  const hooks=fs.readFileSync(`${root}src/hooks/useUniversityGameplay.js`,'utf8'),clockSource=fs.readFileSync(`${root}src/utils/sessionClock.js`,'utf8');
  const server=await createServer({root,configFile:false,server:{middlewareMode:true,hmr:false,ws:false},plugins:[{name:'extra-game-fixtures',enforce:'pre',load(id){if(id.endsWith('/context/ArenaContext.jsx'))return 'export const useArena=()=>globalThis.__extraArena;';if(id.endsWith('/context/LanguageContext.jsx'))return "export const useLanguage=()=>({lang:'id'});";if(id.endsWith('/hooks/useUniversityGameplay.js'))return "import {useEffect,useRef} from 'react';export const useUniversityGameplay=()=>globalThis.__extraMode;\n"+hooks.slice(hooks.indexOf('// Delay'));if(id.endsWith('/utils/sessionClock.js'))return clockSource.slice(0,clockSource.indexOf('export function gameTimeout'))+'export function gameTimeout(callback){return globalThis.__extraTimers.schedule(callback);}';}}]});
  try{
-  const games=await server.ssrLoadModule('/src/games/ExtraGames.jsx'),engine=await server.ssrLoadModule('/src/utils/universityGameplay.js'),cp=await server.ssrLoadModule('/src/utils/gameCheckpoint.js'),rng=await server.ssrLoadModule('/src/utils/competitive.js');
-  const rules=await server.ssrLoadModule('/src/utils/newGameRules.js');
   const names={codebreaker:'GameCodeBreaker',lightsout:'GameLightsOut',sequence:'GameSequenceRecall',kakuro:'GameKakuro',slitherlink:'GameSlitherlink'};
+  const games=Object.fromEntries(await Promise.all(Object.entries(names).map(async([id,name])=>[name,(await server.ssrLoadModule(`/src/games/${name}.jsx`))[name]])));
+  const engine=await server.ssrLoadModule('/src/utils/universityGameplay.js'),cp=await server.ssrLoadModule('/src/utils/gameCheckpoint.js'),rng=await server.ssrLoadModule('/src/utils/competitive.js');
+  const rules=await server.ssrLoadModule('/src/utils/newGameRules.js');
   for(const [id,name] of Object.entries(names))for(const option of [...['sd','smp','sma','sma-plus'].map(level=>({level,variant:null})),...engine.UNIVERSITY_GAMEPLAY[id].map(variant=>({level:'universitas',variant}))]){
    const {level,variant}=option;storage.set('ba_game_settings_v2',JSON.stringify({[id]:level}));window.location.hash=`#/${id}`;queue.clear();cp.clearGameCheckpoint(id);
    globalThis.__extraMode={id:variant?.id,variant,sessionId:`test-${++serial}`,seconds:0,active:!!variant,failed:false,fail:noop};
