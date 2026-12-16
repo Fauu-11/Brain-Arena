@@ -59,28 +59,23 @@ export const LEARN_TRACK_SCIENCE_SD6 = {
         }
       ],
       "animation": {
-        "title": "Perjalanan Makanan dan Kerja Jantung",
-        "story": "Bagaimana makanan dicerna dari mulut hingga usus serta bagaimana jantung memompa darah saat beraktivitas.",
+        "title": "Sistem Pencernaan & Peredaran Darah",
+        "story": "Makanan dicerna menjadi nutrisi lalu diedarkan oleh jantung dan darah.",
         "frames": [
           {
-            "caption": "Makanan melewati 4 tahap utama pencernaan: mulut, kerongkongan, lambung, dan usus halus/besar.",
-            "visual": "dots",
-            "value": "4"
+            "caption": "Pencernaan memecah makanan menjadi sari nutrisi yang siap diserap.",
+            "visual": "organ",
+            "value": "3,2,1"
           },
           {
-            "caption": "Jantung memiliki 4 ruang (2 serambi dan 2 bilik) yang tersusun rapi memompa darah ke paru-paru dan seluruh tubuh.",
-            "visual": "grid",
-            "value": "2x2"
+            "caption": "Jantung memompa darah pembawa oksigen dan sari makanan.",
+            "visual": "organ",
+            "value": "1,2,2"
           },
           {
-            "caption": "Detak jantung meningkat dari 70 kali/menit saat istirahat menjadi 95 saat berjalan dan 120 kali/menit saat berlari.",
-            "visual": "bars",
-            "value": "70,95,120"
-          },
-          {
-            "caption": "Pencernaan dan peredaran darah tetap sehat dengan makan teratur dan minum air cukup sejak pukul 07:00 pagi.",
-            "visual": "clock",
-            "value": "7:00"
+            "caption": "Paru-paru memasok oksigen segar ke dalam aliran darah.",
+            "visual": "organ",
+            "value": "2,2,2"
           }
         ]
       },
@@ -1449,28 +1444,23 @@ export const LEARN_TRACK_SCIENCE_SD6 = {
         }
       ],
       "animation": {
-        "title": "Planet, Rotasi 24 Jam, dan Revolusi Bumi",
-        "story": "Mengamati susunan 8 planet mengelilingi matahari, terjadinya siang-malam, dan kemiringan sumbu bumi.",
+        "title": "Sistem Tata Surya",
+        "story": "Matahari sebagai pusat tata surya dikelilingi 8 planet pada orbitnya.",
         "frames": [
           {
-            "caption": "Tata surya memiliki 8 planet yang mengelilingi matahari sebagai pusat tata surya; bumi adalah planet ke-3.",
-            "visual": "dots",
-            "value": "8"
+            "caption": "Empat planet dalam (Merkurius, Venus, Bumi, Mars) dekat Matahari.",
+            "visual": "solar",
+            "value": "4,1,0"
           },
           {
-            "caption": "Rotasi bumi berlangsung 24 jam menyebabkan siang dan malam; pukul 06:00 matahari mulai tampak di timur.",
-            "visual": "clock",
-            "value": "6:00"
+            "caption": "Bumi mengorbit Matahari bersama Bulan sebagai satelit alaminya.",
+            "visual": "solar",
+            "value": "4,2,3"
           },
           {
-            "caption": "Separuh (1/2) bagian bumi menghadap matahari mengalami siang, sementara separuh lainnya mengalami malam.",
-            "visual": "fraction",
-            "value": "1/2"
-          },
-          {
-            "caption": "Sumbu rotasi bumi miring sekitar 23 derajat saat berevolusi 365 hari mengelilingi matahari sehingga terjadi pergantian musim.",
-            "visual": "angle",
-            "value": "23"
+            "caption": "Kedelapan planet mengitari Matahari tanpa saling bertabrakan.",
+            "visual": "solar",
+            "value": "8,1,3"
           }
         ]
       },

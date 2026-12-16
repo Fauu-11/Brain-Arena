@@ -1448,28 +1448,23 @@ export const LEARN_TRACK_SCIENCE_SD2 = {
         "Mengembun = gas menjadi cair karena dingin (contoh: titik air di luar gelas berisi es)."
       ],
       "animation": {
-        "title": "Perubahan Wujud Padat, Cair, dan Gas",
-        "story": "Dina mengamati es batu yang mencair saat dipanaskan dan air yang membeku di lemari es.",
+        "title": "Wujud Zat: Padat, Cair, dan Gas",
+        "story": "Mengamati susunan partikel zat padat yang rapat, zat cair yang mengalir, dan gas yang menyebar.",
         "frames": [
           {
-            "caption": "Tiga wujud benda: padat (bentuk tetap), cair (mengikuti wadah), dan gas (mengisi ruang).",
-            "visual": "dots",
-            "value": "3"
+            "caption": "Zat padat: partikel tersusun rapat dan bergetar di tempat.",
+            "visual": "particles",
+            "value": "1,1,12"
           },
           {
-            "caption": "Air membeku menjadi es padat pada suhu 0 derajat Celsius.",
-            "visual": "numberline",
-            "value": "0-100:0"
+            "caption": "Zat cair: partikel lebih renggang dan dapat mengalir mengikuti wadah.",
+            "visual": "particles",
+            "value": "2,2,12"
           },
           {
-            "caption": "Air yang dipanaskan mendidih pada suhu 100 derajat Celsius dan menguap menjadi gas.",
-            "visual": "numberline",
-            "value": "0-100:100"
-          },
-          {
-            "caption": "Kenaikan suhu air saat dipanaskan: dari 25, naik ke 50, lalu mencapai 100 derajat.",
-            "visual": "bars",
-            "value": "25,50,100"
+            "caption": "Zat gas: partikel bergerak bebas memenuhi seluruh ruangan.",
+            "visual": "particles",
+            "value": "3,3,12"
           }
         ]
       },

@@ -30,6 +30,8 @@ export const SIM_CURRICULUM = {
       { label: 'Penjumlahan Beda Penyebut (1/2 + 1/3)', title: 'Membelah & Menyatukan Pecahan (1/2 + 1/3)', desc: 'Perhatikan bagaimana dua batang pecahan dengan ukuran potongan berbeda dibelah menjadi bagian sama besar (KPK = 6) lalu disatukan.', n1: 1, d1: 2, n2: 1, d2: 3, op: '+' },
       { label: 'Pengurangan Beda Penyebut (3/4 - 1/2)', title: 'Mengurangi Bagian Pecahan (3/4 - 1/2)', desc: 'Dari 3/4 batang utuh, kita ubah 1/2 menjadi 2/4 terlebih dahulu lalu mengangkat keluar 2 bagian untuk melihat sisanya.', n1: 3, d1: 4, n2: 1, d2: 2, op: '-' },
       { label: 'Penjumlahan Seperlima (2/5 + 1/2)', title: 'Menyatukan Persepuluhan (2/5 + 1/2)', desc: 'KPK dari 5 dan 2 adalah 10. Setiap batang dipotong menjadi 10 bagian kecil agar dapat dijumlahkan.', n1: 2, d1: 5, n2: 1, d2: 2, op: '+' },
+      { label: 'Perkalian Pecahan (3/4 × 2/3)', title: 'Perkalian Pecahan (3/4 × 2/3)', desc: 'Kalikan pembilang dengan pembilang dan penyebut dengan penyebut, lalu sederhanakan.', n1: 3, d1: 4, n2: 2, d2: 3, op: '×' },
+      { label: 'Pembagian Pecahan (3/4 ÷ 3/2)', title: 'Pembagian Pecahan (3/4 ÷ 3/2)', desc: 'Balik pecahan pembagi menjadi kebalikannya, lalu kalikan pembilang dan penyebutnya.', n1: 3, d1: 4, n2: 3, d2: 2, op: '÷' },
     ],
     quiz: [
       { q: 'Jika 1/2 dan 1/3 disamakan penyebutnya menggunakan KPK, keduanya berubah menjadi...', options: ['2/5 dan 1/5', '3/6 dan 2/6', '2/6 dan 3/6', '1/6 dan 1/6'], answer: 1, explain: 'KPK dari 2 dan 3 adalah 6. Maka 1/2 = 3/6 dan 1/3 = 2/6.' },
@@ -67,6 +69,18 @@ export const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
 export const fmtComma = num => Number(num.toFixed(2)).toString().replace('.', ',');
 
 export function fractionMath({ n1, d1, n2, d2, op }) {
+  if (op === '×' || op === '÷') {
+    const rawN = op === '×' ? n1 * n2 : n1 * d2;
+    const rawD = op === '×' ? d1 * d2 : d1 * n2;
+    const g = gcd(rawN, rawD);
+    return {
+      cD: rawD,
+      eN1: n1,
+      eN2: n2,
+      resN: rawN,
+      simp: rawN !== 0 && rawD / g !== rawD ? ` = ${rawN / g}/${rawD / g}` : '',
+    };
+  }
   const cD = lcm(d1, d2);
   const eN1 = n1 * (cD / d1);
   const eN2 = n2 * (cD / d2);
@@ -101,12 +115,26 @@ export function simStepInfo(module, data, step) {
     const { n1, d1, n2, d2, op } = data;
     const { cD, eN1, eN2, resN, simp } = fractionMath(data);
     const eq = `${n1}/${d1} ${op} ${n2}/${d2} = ${resN}/${cD}${simp}`;
-    const caps = [
-      `Dua pecahan terpisah: ${n1}/${d1} (merah) dan ${n2}/${d2} (biru) memiliki ukuran potongan yang berbeda.`,
-      `Pisau pemotong membelah kedua batang menjadi ${cD} bagian sama kecil (KPK dari ${d1} dan ${d2} adalah ${cD}).`,
-      op === '+' ? `Potongan pecahan kedua (${eN2}/${cD}) melayang masuk untuk menyatu dengan pecahan pertama (${eN1}/${cD}).` : `Sebanyak ${eN2}/${cD} potongan terangkat keluar dari ${eN1}/${cD} untuk dikurangkan.`,
-      `Hasil akhir penyatuan pecahan adalah ${resN}/${cD}${simp}.`,
-    ];
+    const caps = op === '×'
+      ? [
+          `Dua pecahan: ${n1}/${d1} (merah) dikalikan dengan ${n2}/${d2} (biru).`,
+          `Kalikan pembilang (${n1} × ${n2} = ${resN}) dan penyebut (${d1} × ${d2} = ${cD}).`,
+          `Terbentuk ${resN} bagian dari ${cD} potongan sama besar.`,
+          `Hasil akhir perkalian adalah ${resN}/${cD}${simp}.`,
+        ]
+      : op === '÷'
+        ? [
+            `Pembagian pecahan: ${n1}/${d1} dibagi ${n2}/${d2}.`,
+            `Balik pecahan kedua menjadi ${d2}/${n2}, lalu kalikan: (${n1} × ${d2}) / (${d1} × ${n2}).`,
+            `Diperoleh ${resN} bagian dari ${cD} potongan sama besar.`,
+            `Hasil akhir pembagian adalah ${resN}/${cD}${simp}.`,
+          ]
+        : [
+            `Dua pecahan terpisah: ${n1}/${d1} (merah) dan ${n2}/${d2} (biru) memiliki ukuran potongan yang berbeda.`,
+            `Pisau pemotong membelah kedua batang menjadi ${cD} bagian sama kecil (KPK dari ${d1} dan ${d2} adalah ${cD}).`,
+            op === '+' ? `Potongan pecahan kedua (${eN2}/${cD}) melayang masuk untuk menyatu dengan pecahan pertama (${eN1}/${cD}).` : `Sebanyak ${eN2}/${cD} potongan terangkat keluar dari ${eN1}/${cD} untuk dikurangkan.`,
+            `Hasil akhir penyatuan pecahan adalah ${resN}/${cD}${simp}.`,
+          ];
     return { equation: eq, caption: caps[step] };
   }
   const { val1, val2, op } = data;
@@ -619,6 +647,7 @@ export default function BulatPecahanSim() {
       const n1 = parseInt(exFrac.n1, 10); const d1 = parseInt(exFrac.d1, 10);
       const n2 = parseInt(exFrac.n2, 10); const d2 = parseInt(exFrac.d2, 10);
       if (![n1, d1, n2, d2].every(Number.isFinite) || d1 <= 0 || d2 <= 0 || n1 < 0 || n2 < 0) return;
+      if (exFrac.op === '÷' && n2 === 0) return;
       const swap = exFrac.op === '-' && n1 * d2 < n2 * d1;
       const aN = swap ? n2 : n1; const aD = swap ? d2 : d1;
       const bN = swap ? n1 : n2; const bD = swap ? d1 : d2;
@@ -718,7 +747,7 @@ export default function BulatPecahanSim() {
           </div>}
           {module === 'fraction' && <div className="bpsim-explore-inputs">
             <label>Pecahan 1 <span><input type="number" value={exFrac.n1} onChange={e => setExFrac({ ...exFrac, n1: e.target.value })} /> / <input type="number" value={exFrac.d1} onChange={e => setExFrac({ ...exFrac, d1: e.target.value })} /></span></label>
-            <label>Operasi <select value={exFrac.op} onChange={e => setExFrac({ ...exFrac, op: e.target.value })}><option value="+">+</option><option value="-">-</option></select></label>
+            <label>Operasi <select value={exFrac.op} onChange={e => setExFrac({ ...exFrac, op: e.target.value })}><option value="+">+</option><option value="-">-</option><option value="×">×</option><option value="÷">÷</option></select></label>
             <label>Pecahan 2 <span><input type="number" value={exFrac.n2} onChange={e => setExFrac({ ...exFrac, n2: e.target.value })} /> / <input type="number" value={exFrac.d2} onChange={e => setExFrac({ ...exFrac, d2: e.target.value })} /></span></label>
           </div>}
           {module === 'decimal' && <div className="bpsim-explore-inputs">

@@ -151,8 +151,26 @@ test('LearnMode opens Matematika SMP grades 7-9 and a Kelas 7 chapter', { timeou
     await act(async () => { renderer.root.findByProps({ className: 'learn-ujian-card' }).props.onClick(); });
     const startExamBtn = renderer.root.findAll(n => n.type === 'button' && String(n.props.className).includes('learn-wide'))[0];
     assert.equal(startExamBtn.props.disabled, false, 'Matematika SMA exam start button is enabled');
-    await act(async () => { renderer.unmount(); });
+    // Go back to subjects -> open IPA SD 1 -> chapter 1 -> mark studied -> run quiz to result screen.
+    await clickBack(); // chapters
+    await clickBack(); // subjects
+    await act(async () => { renderer.root.findAllByProps({ className: 'learn-level-card' })[3].props.onClick(); }); // IPA SD
+    await act(async () => { renderer.root.findAllByProps({ className: 'learn-grade-card' })[0].props.onClick(); }); // Kelas 1
+    await act(async () => { renderer.root.findAllByProps({ className: 'learn-chapter-card' })[0].props.onClick(); }); // Bab 1
+    await act(async () => { renderer.root.findAllByProps({ className: 'learn-mode-card' })[0].props.onClick(); }); // Study
+    const markBtn = renderer.root.findAll(n => n.type === 'button' && n.children?.some(c => String(c).includes('Tandai sudah dipelajari')))[0];
+    await act(async () => { markBtn.props.onClick(); });
+    await clickBack(); // chapter
+    await act(async () => { renderer.root.findAllByProps({ className: 'learn-mode-card' })[2].props.onClick(); }); // Kuis
+    assert.ok(renderer.root.findByProps({ className: 'learn-quiz-dots' }), 'question navigator dots exist');
+    for (let i = 0; i < 10; i++) {
+      await act(async () => { renderer.root.findAll(n => n.type === 'button' && String(n.props.className).includes('learn-option'))[0].props.onClick(); });
+      const nextBtn = renderer.root.findAll(n => n.type === 'button' && String(n.props.className).includes('ba-button primary'))[0];
+      await act(async () => { nextBtn.props.onClick(); });
+    }
+    assert.match(text(), /Hasil Kuis/);
   } finally {
+    if (renderer) await act(async () => { renderer.unmount(); });
     await server.close();
   }
 });

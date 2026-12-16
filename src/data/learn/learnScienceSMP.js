@@ -9,28 +9,23 @@ export const LEARN_TRACK_SCIENCE_SMP = {
       "title": "Zat dan Perubahannya",
       "summary": "Mengenal wujud zat, perubahan wujud, serta perbedaan unsur, senyawa, dan campuran.",
       "animation": {
-        "title": "Susunan Partikel dan Skala Suhu Perubahan Wujud",
-        "story": "Mengamati perubahan kerapatan partikel dan titik suhu air pada berbagai wujud zat.",
+        "title": "Partikel Zat Padat, Cair, dan Gas",
+        "story": "Energi kalor mengubah kerapatan dan gerak partikel materi.",
         "frames": [
           {
-            "caption": "Zat padat: partikel tersusun sangat rapat dan teratur dalam kisi 4x4, hanya bergetar di tempat.",
-            "visual": "grid",
-            "value": "4x4"
+            "caption": "Keadaan padat: gaya tarik antarpartikel sangat kuat dan teratur.",
+            "visual": "particles",
+            "value": "1,1,16"
           },
           {
-            "caption": "Zat gas: partikel berjauhan dan bergerak bebas mengisi seluruh ruang wadah.",
-            "visual": "dots",
-            "value": "6"
+            "caption": "Keadaan cair: partikel dapat berpindah tempat namun tetap berdekatan.",
+            "visual": "particles",
+            "value": "2,2,16"
           },
           {
-            "caption": "Pada suhu 0 °C, es mulai mencair (menyerap kalor) tanpa membentuk zat baru (perubahan fisika).",
-            "visual": "numberline",
-            "value": "0-100:0"
-          },
-          {
-            "caption": "Pada suhu 100 °C, air murni mendidih dan menguap menjadi uap air (gas).",
-            "visual": "numberline",
-            "value": "0-100:100"
+            "caption": "Keadaan gas: energi kinetik tinggi membuat partikel bergerak acak cepat.",
+            "visual": "particles",
+            "value": "3,3,16"
           }
         ]
       },
@@ -708,28 +703,23 @@ export const LEARN_TRACK_SCIENCE_SMP = {
       "title": "Sistem Organ Tubuh Manusia",
       "summary": "Memahami sistem organ tubuh manusia dan cara kerjanya.",
       "animation": {
-        "title": "Ruang Jantung, Denyut Nadi, dan Frekuensi Napas",
-        "story": "Memvisualisasikan pembagian ruang jantung, peredaran darah, dan respons denyut jantung saat beraktivitas.",
+        "title": "Koordinasi Organ Vital Manusia",
+        "story": "Sistem pernapasan, pencernaan, dan peredaran darah bekerja terpadu.",
         "frames": [
           {
-            "caption": "Jantung manusia terbagi menjadi 4 ruang (2 serambi di atas dan 2 bilik di bawah) yang memompa darah.",
-            "visual": "grid",
-            "value": "2x2"
+            "caption": "Alveolus di paru-paru menukar O₂ dan CO₂ secara difusi.",
+            "visual": "organ",
+            "value": "2,2,2"
           },
           {
-            "caption": "Separuh bagian jantung kanan memompa darah miskin oksigen ke paru-paru, separuh kiri memompa darah kaya oksigen ke seluruh tubuh.",
-            "visual": "fraction",
-            "value": "1/2"
+            "caption": "Usus halus menyerap nutrisi hasil pencernaan enzimatik.",
+            "visual": "organ",
+            "value": "3,2,2"
           },
           {
-            "caption": "Denyut jantung meningkat dari kondisi istirahat (70 bpm) saat berjalan cepat (110 bpm) hingga berlari (140 bpm) untuk memasok oksigen.",
-            "visual": "bars",
-            "value": "70,110,140"
-          },
-          {
-            "caption": "Saat istirahat, manusia normal bernapas sekitar 16 kali per menit untuk pertukaran O₂ dan CO₂ di alveolus.",
-            "visual": "dots",
-            "value": "16"
+            "caption": "Jantung memompa darah kaya O₂ dan nutrisi ke seluruh sel tubuh.",
+            "visual": "organ",
+            "value": "1,3,3"
           }
         ]
       },
@@ -1407,28 +1397,23 @@ export const LEARN_TRACK_SCIENCE_SMP = {
       "title": "Listrik dan Magnet",
       "summary": "Memahami arus, tegangan, hambatan, serta sifat-sifat magnet.",
       "animation": {
-        "title": "Hukum Ohm, Rangkaian Listrik, dan Gaya Lorentz",
-        "story": "Melihat hubungan linear tegangan dan arus pada Hukum Ohm, hambatan seri-paralel, serta sudut gaya magnet.",
+        "title": "Arus Listrik dalam Rangkaian Tertutup",
+        "story": "Beda potensial baterai mendorong aliran muatan saat rangkaian tertutup.",
         "frames": [
           {
-            "caption": "Grafik Hukum Ohm untuk hambatan R = 3 Ω: saat tegangan V naik (0, 3, 6 V), kuat arus I naik linear (0, 1, 2 A).",
-            "visual": "coordinate",
-            "value": "0,0;3,1;6,2"
+            "caption": "Rangkaian terbuka (I = 0 A): tidak ada arus yang mengalir.",
+            "visual": "circuit",
+            "value": "0,1,0"
           },
           {
-            "caption": "Pada rangkaian seri tiga resistor identik 3 Ω, hambatan total bertambah bertahap menjadi 3 Ω, 6 Ω, hingga 9 Ω.",
-            "visual": "bars",
-            "value": "3,6,9"
+            "caption": "Rangkaian tertutup 1 beban: arus mengalir dan lampu menyala.",
+            "visual": "circuit",
+            "value": "1,1,1"
           },
           {
-            "caption": "Pada rangkaian paralel dua resistor identik, hambatan penggantinya menjadi 1/2 dari nilai masing-masing resistor.",
-            "visual": "fraction",
-            "value": "1/2"
-          },
-          {
-            "caption": "Pada prinsip elektromagnetik, arah gaya Lorentz tegak lurus (90°) terhadap arah arus listrik dan medan magnet.",
-            "visual": "angle",
-            "value": "90"
+            "caption": "Rangkaian tertutup 2 lampu terhubung dalam satu lintasan arus.",
+            "visual": "circuit",
+            "value": "1,2,2"
           }
         ]
       },

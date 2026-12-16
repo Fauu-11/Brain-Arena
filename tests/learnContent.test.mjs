@@ -11,7 +11,7 @@ const seenChapters = new Set();
 const MATH_SD_CHAPTERS = { 1: 5, 2: 5, 3: 5, 4: 6, 5: 6, 6: 5 };
 // Matematika SMP v1.29.0: 9 bab Kelas 7, 9 bab Kelas 8, 5 bab Kelas 9.
 const MATH_SMP_CHAPTERS = { 7: 9, 8: 9, 9: 5 };
-const ANIMATION_VISUALS = ['dots', 'coins', 'clock', 'shapes', 'bars', 'numberline', 'fraction', 'grid', 'venn', 'coordinate', 'triangle', 'parabola', 'angle'];
+const ANIMATION_VISUALS = ['dots', 'coins', 'clock', 'shapes', 'bars', 'numberline', 'fraction', 'grid', 'venn', 'coordinate', 'triangle', 'parabola', 'angle', 'circuit', 'watercycle', 'solar', 'particles', 'organ'];
 
 function checkQuestion(q, chapterId) {
   assert.ok(typeof q.q === 'string' && q.q.trim().length > 0, `${chapterId} question text`);

@@ -43,6 +43,7 @@ export default function LearnMode({ onBack }) {
   const [pIndex, setPIndex] = useState(0);
   const [pPicked, setPPicked] = useState(null);
   const [pCorrect, setPCorrect] = useState(0);
+  const [pStreak, setPStreak] = useState(0);
   // Kuis / Ujian (soal acak)
   const [examKind, setExamKind] = useState('quiz');
   const [examQuestions, setExamQuestions] = useState([]);
@@ -60,19 +61,47 @@ export default function LearnMode({ onBack }) {
   useEffect(() => {
     if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
   }, [screen]);
-  const goSubjects = () => { setGrade(null); setScreen('subjects'); };
-  const goGrades = () => setScreen('grades');
-  const goChapters = () => setScreen('chapters');
-  const goChapter = () => setScreen('chapter');
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const onPop = e => {
+      const st = e.state;
+      if (st && st.learnScreen) {
+        setSubject(st.learnSubject ?? null);
+        setLevel(st.learnLevel ?? null);
+        setGrade(st.learnGrade ?? null);
+        setChapterId(st.learnChapterId ?? null);
+        setScreen(st.learnScreen);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const navTo = useCallback((nextScreen, patch = {}) => {
+    setScreen(nextScreen);
+    if (typeof window !== 'undefined' && window.history?.pushState && !['quiz', 'practice'].includes(nextScreen)) {
+      window.history.pushState({
+        learnScreen: nextScreen,
+        learnSubject: 'subject' in patch ? patch.subject : subject,
+        learnLevel: 'level' in patch ? patch.level : level,
+        learnGrade: 'grade' in patch ? patch.grade : grade,
+        learnChapterId: 'chapterId' in patch ? patch.chapterId : chapterId,
+      }, '');
+    }
+  }, [subject, level, grade, chapterId]);
+  const goSubjects = () => { setGrade(null); navTo('subjects', { grade: null }); };
+  const goGrades = () => navTo('grades');
+  const goChapters = () => navTo('chapters');
+  const goChapter = () => navTo('chapter');
 
   const openLevel = (subj, lvl) => {
     setSubject(subj); setLevel(lvl); setGrade(null);
-    setScreen(levelGrades(subj, lvl) ? 'grades' : 'chapters');
+    const nextScreen = levelGrades(subj, lvl) ? 'grades' : 'chapters';
+    navTo(nextScreen, { subject: subj, level: lvl, grade: null });
   };
-  const openGrade = g => { setGrade(g); setScreen('chapters'); };
-  const openChapter = id => { setChapterId(id); setScreen('chapter'); };
+  const openGrade = g => { setGrade(g); navTo('chapters', { grade: g }); };
+  const openChapter = id => { setChapterId(id); navTo('chapter', { chapterId: id }); };
 
-  const startPractice = () => { setPIndex(0); setPPicked(null); setPCorrect(0); setScreen('practice'); };
+  const startPractice = () => { setPIndex(0); setPPicked(null); setPCorrect(0); setPStreak(0); setScreen('practice'); };
   const startExam = (kind, questions) => {
     setExamKind(kind); setExamQuestions(questions);
     setQIndex(0); setQAnswers(Array(questions.length).fill(null)); setQPicked(null);
@@ -107,7 +136,12 @@ export default function LearnMode({ onBack }) {
   const pickPractice = i => {
     if (pPicked !== null) return;
     setPPicked(i);
-    if (i === chapter.practice[pIndex].answer) setPCorrect(c => c + 1);
+    if (i === chapter.practice[pIndex].answer) {
+      setPCorrect(c => c + 1);
+      setPStreak(s => s + 1);
+    } else {
+      setPStreak(0);
+    }
   };
   const nextPractice = () => {
     if (pIndex + 1 >= chapter.practice.length) {
@@ -139,6 +173,12 @@ export default function LearnMode({ onBack }) {
     setQIndex(nextIdx);
     setQPicked(qAnswers[nextIdx] ?? null);
   };
+  const jumpQuiz = idx => {
+    if (idx < 0 || idx >= examQuestions.length) return;
+    setConfirmQuit(false);
+    setQIndex(idx);
+    setQPicked(qAnswers[idx] ?? null);
+  };
 
   const scoreMessage = (correct, total) => {
     const f = correct / total;
@@ -162,26 +202,30 @@ export default function LearnMode({ onBack }) {
         </div>
         {backButton(onBack)}
       </div>
-      {LEARN_SUBJECTS.map(s => <section key={s.id} className="learn-subject" aria-label={s.title}>
-        <div className="learn-subject-head"><span className={`learn-subject-icon color-${s.color}`}><Icon name={s.id === 'matematika' ? 'hash' : 'activity'} size={26} /></span>
-          <div><h3>{s.title}</h3><p>{s.blurb}</p></div></div>
-        <div className="learn-levels">{LEARN_LEVELS.map(l => {
-          const grades = levelGrades(s.id, l.id);
-          const tracks = grades ? grades.map(g => getTrack(s.id, l.id, g)) : [getTrack(s.id, l.id)];
-          const studied = tracks.reduce((n, t) => n + trackSummary(progress, t).studied, 0);
-          const total = tracks.reduce((n, t) => n + trackSummary(progress, t).total, 0);
-          const quizzed = tracks.reduce((n, t) => n + (ujianEntry(progress, t).ujianBest !== undefined ? 1 : 0), 0);
-          return <button type="button" key={l.id} className="learn-level-card" onClick={() => openLevel(s.id, l.id)}>
-            <span className={`learn-card-art color-${LEVEL_ART_COLOR[s.id][l.id]}`}><LearnArtwork subject={s.id} label={l.title} /><span className="learn-card-pill">{s.title}</span></span>
-            <span className="learn-card-body">
-              <strong>{s.title} {l.title}</strong>
-              <span>{s.blurb}</span>
-              <small>{studied}/{total} {copy('bab dipelajari', 'chapters studied')} · {grades ? copy(`Kelas ${grades[0]}-${grades[grades.length - 1]}`, `Grades ${grades[0]}-${grades[grades.length - 1]}`) : `${quizzed} ${copy('ujian selesai', 'exams done')}`}</small>
-              <em>{copy('Mulai', 'Start')} →</em>
-            </span>
-          </button>;
-        })}</div>
-      </section>)}
+      {LEARN_SUBJECTS.map(s => {
+        const sTitle = lang === 'en' ? s.titleEn : s.title;
+        const sBlurb = lang === 'en' ? s.blurbEn : s.blurb;
+        return <section key={s.id} className="learn-subject" aria-label={sTitle}>
+          <div className="learn-subject-head"><span className={`learn-subject-icon color-${s.color}`}><Icon name={s.id === 'matematika' ? 'hash' : 'activity'} size={26} /></span>
+            <div><h3>{sTitle}</h3><p>{sBlurb}</p></div></div>
+          <div className="learn-levels">{LEARN_LEVELS.map(l => {
+            const grades = levelGrades(s.id, l.id);
+            const tracks = grades ? grades.map(g => getTrack(s.id, l.id, g)) : [getTrack(s.id, l.id)];
+            const studied = tracks.reduce((n, t) => n + trackSummary(progress, t).studied, 0);
+            const total = tracks.reduce((n, t) => n + trackSummary(progress, t).total, 0);
+            const quizzed = tracks.reduce((n, t) => n + (ujianEntry(progress, t).ujianBest !== undefined ? 1 : 0), 0);
+            return <button type="button" key={l.id} className="learn-level-card" onClick={() => openLevel(s.id, l.id)}>
+              <span className={`learn-card-art color-${LEVEL_ART_COLOR[s.id][l.id]}`}><LearnArtwork subject={s.id} label={l.title} /><span className="learn-card-pill">{sTitle}</span></span>
+              <span className="learn-card-body">
+                <strong>{sTitle} {l.title}</strong>
+                <span>{sBlurb}</span>
+                <small>{studied}/{total} {copy('bab dipelajari', 'chapters studied')} · {grades ? copy(`Kelas ${grades[0]}-${grades[grades.length - 1]}`, `Grades ${grades[0]}-${grades[grades.length - 1]}`) : `${quizzed} ${copy('ujian selesai', 'exams done')}`}</small>
+                <em>{copy('Mulai', 'Start')} →</em>
+              </span>
+            </button>;
+          })}</div>
+        </section>;
+      })}
       <p className="learn-note">{copy('Materi berbahasa Indonesia mengikuti Kurikulum Merdeka.', 'Material is in Indonesian, following Kurikulum Merdeka.')}</p>
     </div>;
   }
@@ -233,7 +277,7 @@ export default function LearnMode({ onBack }) {
       <div className="learn-chapters">{track.chapters.map((c, i) => {
         const entry = progress?.[trackKey(track)]?.[c.id] || {};
         return <button type="button" key={c.id} className="learn-chapter-card" onClick={() => openChapter(c.id)}>
-          <span className={`learn-card-art color-${LEARN_ART_COLORS[i % LEARN_ART_COLORS.length]}`}><LearnArtwork subject={subject} label={String(i + 1)} /><span className="learn-card-pill">{subject === 'matematika' ? 'Matematika' : 'IPA'}</span></span>
+          <span className={`learn-card-art color-${LEARN_ART_COLORS[i % LEARN_ART_COLORS.length]}`}><LearnArtwork subject={subject} label={String(i + 1)} /><span className="learn-card-pill">{subject === 'matematika' ? copy('Matematika', 'Math') : copy('IPA', 'Science')}</span></span>
           <span className="learn-card-body"><strong>{c.title}</strong><small>{c.summary}</small>
             <span className="learn-badges">
               {entry.studied && <b className="learn-badge done">✓ {copy('Dipelajari', 'Studied')}</b>}
@@ -360,11 +404,16 @@ export default function LearnMode({ onBack }) {
   if (screen === 'practice' && chapter) {
     const q = chapter.practice[pIndex];
     const done = pIndex + 1 >= chapter.practice.length;
+    const pct = Math.round(((pIndex + (pPicked !== null ? 1 : 0)) / chapter.practice.length) * 100);
     return <div className="learn-page">
       <div className="learn-head">
-        <div><h2>{copy('Latihan', 'Practice')} · {chapter.title}</h2><p>{copy(`Soal ${pIndex + 1} dari ${chapter.practice.length}`, `Question ${pIndex + 1} of ${chapter.practice.length}`)}</p></div>
+        <div>
+          <h2>{copy('Latihan', 'Practice')} · {chapter.title}</h2>
+          <p>{copy(`Soal ${pIndex + 1} dari ${chapter.practice.length}`, `Question ${pIndex + 1} of ${chapter.practice.length}`)}{pStreak >= 2 && <span className="learn-streak-pill">🔥 {pStreak} {copy('beruntun', 'streak')}</span>}</p>
+        </div>
         {backButton(goChapter)}
       </div>
+      <div className="learn-session-progress" aria-hidden="true"><div style={{ width: `${pct}%` }} /></div>
       <div className="learn-question"><p><strong>{q.q}</strong></p>
         <div className="learn-options">{q.options.map((opt, i) => {
           let cls = 'learn-option';
@@ -387,16 +436,34 @@ export default function LearnMode({ onBack }) {
     const low = timeLeft <= 60;
     const context = examKind === 'ujian' ? track.title : chapter.title;
     const examTitle = examKind === 'quiz' ? copy('Kuis', 'Quiz') : examKind === 'ujianBab' ? copy('Ujian Bab', 'Chapter Exam') : copy('Ujian', 'Exam');
+    const answeredCount = qAnswers.filter(a => a !== null).length;
+    const examPct = Math.round((answeredCount / examQuestions.length) * 100);
     return <div className="learn-page">
       <div className="learn-head">
-        <div><h2>{examTitle} · {context}</h2><p>{copy(`Soal ${qIndex + 1} dari ${examQuestions.length}`, `Question ${qIndex + 1} of ${examQuestions.length}`)}</p></div>
+        <div><h2>{examTitle} · {context}</h2><p>{copy(`Soal ${qIndex + 1} dari ${examQuestions.length} · ${answeredCount} terjawab`, `Question ${qIndex + 1} of ${examQuestions.length} · ${answeredCount} answered`)}</p></div>
         <span className={`learn-timer ${low ? 'low' : ''}`} role="timer" aria-label={copy('Sisa waktu', 'Time left')}><Icon name="clock" size={16} />{fmtTime(timeLeft)}</span>
       </div>
+      <div className="learn-session-progress" aria-hidden="true"><div style={{ width: `${examPct}%` }} /></div>
       <div className="learn-question"><p><strong>{q.q}</strong></p>
         <div className="learn-options">{q.options.map((opt, i) => (
           <button type="button" key={i} className={`learn-option ${qPicked === i ? 'selected' : ''}`} aria-pressed={qPicked === i} onClick={() => pickQuiz(i)}><span>{String.fromCharCode(65 + i)}</span>{opt}</button>
         ))}</div>
       </div>
+      {examQuestions.length > 1 && (
+        <div className="learn-quiz-dots" role="navigation" aria-label={copy('Navigasi nomor soal', 'Question navigator')}>
+          {examQuestions.map((_, i) => (
+            <button
+              type="button"
+              key={i}
+              aria-current={i === qIndex ? 'step' : undefined}
+              className={`learn-quiz-dot ${i === qIndex ? 'current' : qAnswers[i] !== null ? 'answered' : ''}`}
+              onClick={() => jumpQuiz(i)}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="learn-quiz-nav">
         {qIndex > 0 && (
           <button type="button" className="ba-button outline" onClick={prevQuiz}>

@@ -108,6 +108,10 @@ test('LearnAnimation renders venn and coordinate frames', { timeout: 30000 }, as
     assert.match(text(), /12/);
     await act(async () => { renderer = create(React.createElement(LearnAnimation, { animation: { title: 'Koordinat', story: 'Titik.', frames: [{ caption: 'Titik (3, -2) di kuadran IV.', visual: 'coordinate', value: '3,-2' }] } })); });
     assert.match(textOf(renderer.toJSON()), /Titik \(3, -2\)/);
+    for (const [visual, value] of [['circuit', '1,2,1'], ['watercycle', '1,1,1'], ['solar', '4,2,3'], ['particles', '2,2,12'], ['organ', '1,2,1']]) {
+      await act(async () => { renderer = create(React.createElement(LearnAnimation, { animation: { title: visual, story: visual, frames: [{ caption: `Frame ${visual}`, visual, value }] } })); });
+      assert.match(textOf(renderer.toJSON()), new RegExp(`Frame ${visual}`));
+    }
   } finally { if (renderer) renderer.unmount(); await server.close(); }
 });
 

@@ -108,7 +108,10 @@ test('LearnMode study screen for mat-sd6-bulat-campuran shows the interactive si
     assert.match(text(), /Simulasi Interaktif/);
     assert.match(text(), /Ikan di Bawah Laut/);
     assert.equal(renderer.root.findAllByType('canvas').length, 1, 'simulation canvas replaces the frame player for this chapter');
-    const { fractionMath } = await server.ssrLoadModule('/src/components/BulatPecahanSim.jsx');
+    const { fractionMath, simStepInfo } = await server.ssrLoadModule('/src/components/BulatPecahanSim.jsx');
     assert.equal(fractionMath({ n1: 1, d1: 2, n2: 1, d2: 2, op: '-' }).simp, '', 'zero fraction result does not simplify to 0/1');
+    assert.equal(fractionMath({ n1: 3, d1: 4, n2: 2, d2: 3, op: '×' }).simp, ' = 1/2');
+    assert.equal(fractionMath({ n1: 3, d1: 4, n2: 3, d2: 2, op: '÷' }).simp, ' = 1/2');
+    assert.match(simStepInfo('fraction', { n1: 3, d1: 4, n2: 2, d2: 3, op: '×' }, 3).equation, /6\/12 = 1\/2/);
   } finally { if (renderer) renderer.unmount(); await server.close(); }
 });

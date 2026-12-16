@@ -58,28 +58,23 @@ export const LEARN_TRACK_SCIENCE_SD5 = {
         }
       ],
       "animation": {
-        "title": "Perjalanan Air dan Fotosintesis di Kebun",
-        "story": "Sinar matahari membantu daun berfotosintesis sekaligus menggerakkan siklus air di bumi.",
+        "title": "Siklus Air di Alam",
+        "story": "Air laut menguap, membentuk awan, lalu turun kembali sebagai hujan.",
         "frames": [
           {
-            "caption": "Pukul 12:00 matahari bersinar terik, daun menyerap cahaya untuk fotosintesis dan air laut menguap.",
-            "visual": "clock",
-            "value": "12:00"
+            "caption": "Panas Matahari menguapkan air dari laut dan sungai (evaporasi).",
+            "visual": "watercycle",
+            "value": "1,0,0"
           },
           {
-            "caption": "Daun menangkap 6 molekul air dan 6 karbon dioksida (12 bahan) dengan klorofil untuk membuat glukosa dan oksigen.",
-            "visual": "dots",
-            "value": "12"
+            "caption": "Uap air mendingin dan berkumpul menjadi awan (kondensasi).",
+            "visual": "watercycle",
+            "value": "1,1,0"
           },
           {
-            "caption": "Uap air naik dan mengembun menjadi awan, lalu turun sebagai hujan; sekitar 3/4 permukaan bumi tertutup air.",
-            "visual": "fraction",
-            "value": "3/4"
-          },
-          {
-            "caption": "Air hujan meresap ke tanah (infiltrasi) dalam 4 tahapan siklus: evaporasi, kondensasi, presipitasi, dan infiltrasi.",
-            "visual": "bars",
-            "value": "25,50,75,100"
+            "caption": "Awan jenuh menurunkan air hujan kembali ke bumi (presipitasi).",
+            "visual": "watercycle",
+            "value": "1,1,1"
           }
         ]
       },
@@ -753,28 +748,23 @@ export const LEARN_TRACK_SCIENCE_SD5 = {
         }
       ],
       "animation": {
-        "title": "Rangkaian Listrik dan Kekuatan Magnet",
-        "story": "Dina mencoba menyalakan lampu dengan baterai serta menguji gaya tarik magnet pada paku.",
+        "title": "Rangkaian Listrik Sederhana",
+        "story": "Arus listrik mengalir hanya ketika sakelar tertutup membentuk rangkaian tertutup.",
         "frames": [
           {
-            "caption": "Dua baterai 1,5 V dipasang seri pada senter menghasilkan tegangan total 3 V pada skala 0–10 V.",
-            "visual": "numberline",
-            "value": "0-10:3"
+            "caption": "Sakelar terbuka: rangkaian terputus, lampu padam.",
+            "visual": "circuit",
+            "value": "0,1,0"
           },
           {
-            "caption": "Pada rangkaian paralel 2x2 lampu, jika 1 jalur putus, jalur lain tetap menyala karena memiliki cabang sendiri.",
-            "visual": "grid",
-            "value": "2x2"
+            "caption": "Sakelar tertutup: elektron mengalir dan 1 lampu menyala terang!",
+            "visual": "circuit",
+            "value": "1,1,1"
           },
           {
-            "caption": "Perbandingan kelompok benda magnetis (besi, baja, nikel, kobalt) dan benda nonmagnetis yang tidak ditarik magnet.",
-            "visual": "venn",
-            "value": "4,5,0"
-          },
-          {
-            "caption": "Semakin banyak lilitan kawat pada elektromagnet (10, 20, 30 lilitan), semakin banyak paku kecil yang terangkat.",
-            "visual": "bars",
-            "value": "10,20,30"
+            "caption": "Rangkaian dengan 2 lampu menyala bersama saat sakelar tertutup.",
+            "visual": "circuit",
+            "value": "1,2,2"
           }
         ]
       },

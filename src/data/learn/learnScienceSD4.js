@@ -63,28 +63,23 @@ export const LEARN_TRACK_SCIENCE_SD4 = {
         "Jaga kesehatan organ dengan makan bergizi seimbang, minum air cukup, olahraga teratur, dan jauhi asap rokok."
       ],
       "animation": {
-        "title": "Kerja Sama Pencernaan, Napas, dan Jantung",
-        "story": "Melihat bagaimana organ tubuh bekerja sama menyalurkan gizi dan oksigen saat beraktivitas.",
+        "title": "Cara Kerja Organ Tubuh",
+        "story": "Mengamati paru-paru bernapas, jantung memompa darah, dan proses pencernaan.",
         "frames": [
           {
-            "caption": "Zat gizi makanan diserap usus halus, lalu 3/4 bagian energi diedarkan darah ke sel tubuh.",
-            "visual": "fraction",
-            "value": "3/4"
+            "caption": "Paru-paru mengembang saat menghirup oksigen (O₂).",
+            "visual": "organ",
+            "value": "2,1,1"
           },
           {
-            "caption": "Saat duduk santai, detak jantung normal sekitar 70 kali per menit pada garis ukur 0-160.",
-            "visual": "numberline",
-            "value": "0-160:70"
+            "caption": "Jantung berdetak memompa darah ke seluruh tubuh.",
+            "visual": "organ",
+            "value": "1,2,1"
           },
           {
-            "caption": "Saat berlari, tubuh butuh lebih banyak oksigen sehingga detak jantung naik menjadi 130 kali per menit.",
-            "visual": "numberline",
-            "value": "0-160:130"
-          },
-          {
-            "caption": "Perbandingan kecepatan napas per menit: saat tidur (14), berjalan (22), dan berlari (40).",
-            "visual": "bars",
-            "value": "14,22,40"
+            "caption": "Saluran pencernaan mengolah makanan menjadi energi.",
+            "visual": "organ",
+            "value": "3,1,1"
           }
         ]
       },
@@ -754,28 +749,23 @@ export const LEARN_TRACK_SCIENCE_SD4 = {
         "Air sangat mudah berubah wujud di alam: menjadi es saat beku, air saat cair, dan uap air saat menguap."
       ],
       "animation": {
-        "title": "Wujud Air Berubah Mengikuti Suhu",
-        "story": "Mengamati perubahan wujud air dari es padat, air cair, hingga uap gas ketika suhu berubah.",
+        "title": "Partikel Perubahan Wujud Zat",
+        "story": "Pemanasan membuat partikel zat bergerak semakin bebas dari padat → cair → gas.",
         "frames": [
           {
-            "caption": "Pada suhu 0 derajat Celsius, air membeku menjadi es padat dengan susunan partikel rapat.",
-            "visual": "numberline",
-            "value": "0-100:0"
+            "caption": "Es (padat): partikel rapat sebelum dipanaskan.",
+            "visual": "particles",
+            "value": "1,1,12"
           },
           {
-            "caption": "Partikel zat padat tersusun rapat dan teratur dalam susunan 3x3 sehingga bentuknya tetap.",
-            "visual": "grid",
-            "value": "3x3"
+            "caption": "Mencair menjadi air: partikel mulai renggang dan mengalir.",
+            "visual": "particles",
+            "value": "2,2,12"
           },
           {
-            "caption": "Pada suhu ruang 25 derajat Celsius, es mencair menjadi air yang mengikuti bentuk wadah.",
-            "visual": "numberline",
-            "value": "0-100:25"
-          },
-          {
-            "caption": "Pada suhu 100 derajat Celsius, air mendidih dan menguap menjadi gas uap air.",
-            "visual": "numberline",
-            "value": "0-100:100"
+            "caption": "Menguap menjadi gas: partikel menyebar cepat ke udara.",
+            "visual": "particles",
+            "value": "3,3,12"
           }
         ]
       },
@@ -1447,28 +1437,23 @@ export const LEARN_TRACK_SCIENCE_SD4 = {
         "Gerhana matahari terjadi saat Bulan di antara Bumi dan Matahari; gerhana bulan saat Bumi di antara Matahari dan Bulan."
       ],
       "animation": {
-        "title": "Rotasi 24 Jam dan Revolusi Bumi",
-        "story": "Memahami pergantian siang dan malam akibat rotasi serta posisi planet di tata surya.",
+        "title": "Gerak Bumi, Bulan, dan Matahari",
+        "story": "Bumi mengorbit Matahari sambil dikelilingi Bulan.",
         "frames": [
           {
-            "caption": "Pukul 6:00 pagi, wilayah kita mulai menghadap Matahari akibat rotasi Bumi dari barat ke timur.",
-            "visual": "clock",
-            "value": "6:00"
+            "caption": "Planet-planet bagian dalam mengelilingi Matahari.",
+            "visual": "solar",
+            "value": "3,1,0"
           },
           {
-            "caption": "Satu kali rotasi penuh memakan waktu 24 jam: 1/2 hari mengalami siang dan 1/2 hari malam.",
-            "visual": "fraction",
-            "value": "1/2"
+            "caption": "Bumi (planet ke-3) dikelilingi oleh Bulan yang berevolusi.",
+            "visual": "solar",
+            "value": "4,2,3"
           },
           {
-            "caption": "Bumi berevolusi mengelilingi Matahari selama 365 hari; pada hari ke-180 Bumi berada di sisi berlawanan.",
-            "visual": "numberline",
-            "value": "0-365:180"
-          },
-          {
-            "caption": "Susunan 8 planet mengitari Matahari: 4 planet dalam berbatu dan 4 planet luar raksasa gas.",
-            "visual": "dots",
-            "value": "8"
+            "caption": "Delapan planet mengorbit Matahari di Tata Surya.",
+            "visual": "solar",
+            "value": "8,1,3"
           }
         ]
       },

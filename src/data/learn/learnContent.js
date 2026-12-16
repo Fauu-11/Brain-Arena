@@ -38,8 +38,8 @@ export const LEARN_TRACKS = [
 ];
 
 export const LEARN_SUBJECTS = [
-  { id: 'matematika', title: 'Matematika', color: 'blue', blurb: 'Berhitung, aljabar, dan logika angka.' },
-  { id: 'ipa', title: 'IPA', color: 'green', blurb: 'Alam, tubuh, dan cara kerja dunia.' },
+  { id: 'matematika', title: 'Matematika', titleEn: 'Math', color: 'blue', blurb: 'Berhitung, aljabar, dan logika angka.', blurbEn: 'Arithmetic, algebra, and number logic.' },
+  { id: 'ipa', title: 'IPA', titleEn: 'Science', color: 'green', blurb: 'Alam, tubuh, dan cara kerja dunia.', blurbEn: 'Nature, body, and how the world works.' },
 ];
 
 export const LEARN_LEVELS = [
@@ -83,14 +83,22 @@ export function drawRandom(items, n) {
 // Acak tanpa mengulang soal percobaan sebelumnya pada scope yang sama
 // (track|bab|jenis). Bila sisa bank tidak cukup, pakai seluruh bank lagi.
 const LAST_DRAW_KEY = 'ba_learn_last_draw_v1';
+const hashQ = text => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+};
 export function drawFresh(items, n, scope) {
   const last = readJSON(LAST_DRAW_KEY, {}) || {};
   const excluded = new Set(last[scope] || []);
-  const fresh = items.filter(q => !excluded.has(q.q));
+  const fresh = items.filter(q => !excluded.has(hashQ(q.q)) && !excluded.has(q.q));
   const drawn = fresh.length >= n
     ? drawRandom(fresh, n)
-    : [...drawRandom(fresh, fresh.length), ...drawRandom(items.filter(q => excluded.has(q.q)), n - fresh.length)];
-  writeJSON(LAST_DRAW_KEY, { ...last, [scope]: drawn.map(q => q.q) });
+    : [...drawRandom(fresh, fresh.length), ...drawRandom(items.filter(q => !fresh.includes(q)), n - fresh.length)];
+  writeJSON(LAST_DRAW_KEY, { ...last, [scope]: drawn.map(q => hashQ(q.q)) });
   return drawn;
 }
 
