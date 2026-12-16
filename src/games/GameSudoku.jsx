@@ -594,20 +594,22 @@ export default function GameSudoku({ onBack, onNavigate }) {
     [schoolLevel, universityDifficulty]
   );
 
+  const isSolved = feedback?.type === 'correct';
+
   // Timers
   useEffect(() => {
     let timer = null;
     if (phase === 'start') {
       timer = setInterval(() => setMemoTime((t) => t + 1), 1000);
-    } else if (phase === 'playing') {
+    } else if (phase === 'playing' && !isSolved) {
       timer = setInterval(() => setElapsedTime((t) => t + 1), 1000);
     }
     return () => clearInterval(timer);
-  }, [phase]);
+  }, [phase, isSolved]);
 
   const enterValueAtCell = useCallback(
     (cellIdx, val) => {
-      if (cellIdx === null || cluesMask[cellIdx] || isPeeking) return;
+      if (cellIdx === null || cluesMask[cellIdx] || isPeeking || isSolved) return;
       if (challenge.id === 'perfect-entry' && val !== '' && Number(val) !== solution[cellIdx]) {
         challenge.fail({
           id: 'Angka yang dimasukkan tidak cocok dengan papan hafalan.',
@@ -627,7 +629,7 @@ export default function GameSudoku({ onBack, onNavigate }) {
         return next;
       });
     },
-    [cluesMask, isPeeking, challenge, solution]
+    [cluesMask, isPeeking, isSolved, challenge, solution]
   );
 
   // Keyboard navigation & inputs
@@ -668,7 +670,7 @@ export default function GameSudoku({ onBack, onNavigate }) {
   }, [phase, selectedCell, size, enterValueAtCell]);
 
   const handleQuickPeek = () => {
-    if (peeksLeft <= 0 || isPeeking || phase !== 'playing') return;
+    if (peeksLeft <= 0 || isPeeking || phase !== 'playing' || isSolved) return;
     playSound('peek');
     setIsPeeking(true);
     setPeeksLeft((p) => p - 1);
@@ -682,6 +684,7 @@ export default function GameSudoku({ onBack, onNavigate }) {
   };
 
   const checkSudoku = () => {
+    if (isSolved || phase !== 'playing') return;
     const totalCells = size * size;
     let isComplete = true;
     let hasMistake = false;
@@ -1058,7 +1061,7 @@ export default function GameSudoku({ onBack, onNavigate }) {
                   'sudoku-cell',
                   isClue ? 'is-clue' : '',
                   isSelected ? 'is-selected' : '',
-                  !isSelected && isSameVal && displayVal ? 'is-same-val' : '',
+                  !isSelected && isSameVal && displayVal && !isMaskedDot ? 'is-same-val' : '',
                   !isSelected && isRelated ? 'is-related' : '',
                   inBoxRight ? 'box-right' : '',
                   inBoxBottom ? 'box-bottom' : '',

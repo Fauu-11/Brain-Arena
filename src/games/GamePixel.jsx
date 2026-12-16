@@ -670,10 +670,14 @@ export default function GamePixel({ onBack, onNavigate }) {
 
   const checkSelectionRef = useRef(() => {});
   const winTimeoutRef = useRef(null);
+  const hintTimeoutRef = useRef(null);
+  const shakeTimeoutRef = useRef(null);
 
   useEffect(
     () => () => {
       if (winTimeoutRef.current) clearTimeout(winTimeoutRef.current);
+      if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
+      if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
     },
     []
   );
@@ -716,6 +720,8 @@ export default function GamePixel({ onBack, onNavigate }) {
   const initGame = useCallback(
     (level = schoolLevel) => {
       if (winTimeoutRef.current) clearTimeout(winTimeoutRef.current);
+      if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
+      if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
       const arena =
         level === 'universitas'
           ? UNIVERSITY_LEVELS[universityDifficulty]
@@ -807,10 +813,12 @@ export default function GamePixel({ onBack, onNavigate }) {
     [schoolLevel, universityDifficulty, lang]
   );
 
+  const isSolvedAll = solvedTargets.length > 0 && solvedTargets.every(Boolean);
+
   // Timer
   useEffect(() => {
     let interval = null;
-    if (gameState === 'playing') {
+    if (gameState === 'playing' && !isSolvedAll) {
       interval = setInterval(() => {
         setElapsedTime((t) => t + 1);
       }, 1000);
@@ -818,10 +826,10 @@ export default function GamePixel({ onBack, onNavigate }) {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [gameState]);
+  }, [gameState, isSolvedAll]);
 
   const handleCardClick = (idx) => {
-    if (cards[idx]?.isRemoved || gameState !== 'playing') return;
+    if (cards[idx]?.isRemoved || gameState !== 'playing' || isSolvedAll) return;
 
     setSelectedCardIdxs((prev) => {
       const exists = prev.includes(idx);
@@ -833,9 +841,9 @@ export default function GamePixel({ onBack, onNavigate }) {
   // Keyboard shortcut support
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (gameState !== 'playing' || document.querySelector('dialog[open]')) return;
+      if (gameState !== 'playing' || isSolvedAll || document.querySelector('dialog[open]')) return;
       const el = e.target;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el?.tagName) || el?.isContentEditable) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(el?.tagName) || el?.isContentEditable) return;
 
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
@@ -847,7 +855,7 @@ export default function GamePixel({ onBack, onNavigate }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [gameState]);
+  }, [gameState, isSolvedAll]);
 
   // Current stacked composite calculation
   const selectedGrids = selectedCardIdxs.map((i) => cards[i]?.grid).filter(Boolean);
@@ -856,13 +864,13 @@ export default function GamePixel({ onBack, onNavigate }) {
   const compositeGrid = cellCounts.map((c) => c > 0);
 
   useEffect(() => {
-    if (gameState === 'playing' && challenge.id === 'fatal-overlap' && hasOverlap) {
+    if (gameState === 'playing' && !isSolvedAll && challenge.id === 'fatal-overlap' && hasOverlap) {
       challenge.fail({
         id: 'Kepingan kartu membuat piksel tumpang tindih.',
         en: 'The selected fragments created overlapping pixels.',
       });
     }
-  }, [gameState, challenge, hasOverlap]);
+  }, [gameState, isSolvedAll, challenge, hasOverlap]);
 
   const previewMatchIdx = targets.findIndex((t, idx) => {
     if (solvedTargets[idx]) return false;
@@ -874,10 +882,12 @@ export default function GamePixel({ onBack, onNavigate }) {
     setShakePreview(true);
     setMessage(msg);
     setMessageType('error');
-    setTimeout(() => setShakePreview(false), 450);
+    if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
+    shakeTimeoutRef.current = setTimeout(() => setShakePreview(false), 450);
   };
 
   const checkSelection = () => {
+    if (isSolvedAll || gameState !== 'playing') return;
     setAttempts((a) => a + 1);
 
     if (selectedCardIdxs.length < 2) {
@@ -942,7 +952,8 @@ export default function GamePixel({ onBack, onNavigate }) {
         : `Petunjuk: Kartu yang bersinar adalah bagian dari target "${targets[unsolvedTargetIdx]}".`
     );
     setMessageType('info');
-    setTimeout(() => setHintActive(false), 3500);
+    if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
+    hintTimeoutRef.current = setTimeout(() => setHintActive(false), 3500);
   };
 
   const uniLabel = UNIVERSITY_LABELS[universityDifficulty] || universityDifficulty;
@@ -1254,7 +1265,8 @@ export default function GamePixel({ onBack, onNavigate }) {
 
               const stackOrder = selectedCardIdxs.indexOf(idx);
               const isSelected = stackOrder !== -1;
-              const isTargetHinted = hintActive && card.targetRef !== -1 && !solvedTargets[card.targetRef];
+              const firstUnsolvedIdx = solvedTargets.findIndex((s) => !s);
+              const isTargetHinted = hintActive && firstUnsolvedIdx !== -1 && card.targetRef === firstUnsolvedIdx;
 
               return (
                 <div

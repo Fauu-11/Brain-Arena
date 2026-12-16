@@ -577,8 +577,14 @@ export default function GameCube({ onBack, onNavigate }) {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [history, setHistory] = useState([]);
 
+  const activeCfg =
+    schoolLevel === 'universitas' ? UNIVERSITY_CONFIG[universityDifficulty] : GRID_CONFIG[schoolLevel];
+  const maxSeconds = activeCfg?.seconds || 40;
+  const memoryCutoff = Math.max(0, maxSeconds - 6);
+  const maxAnswer = Math.max(200, gridSize * gridSize * (activeCfg?.maxH || 7));
+
   const challenge = useUniversityGameplay('cube', schoolLevel, gameState === 'playing' && feedback === null && isTimerActive);
-  const stackVisible = challenge.id !== 'memory-stack' || timer > 16 || feedback !== null;
+  const stackVisible = challenge.id !== 'memory-stack' || timer > memoryCutoff || feedback !== null;
   useUniversityEvent(challenge, 'turning-stack', 5, gameState === 'playing' && feedback === null, () =>
     setHeights((old) => rotateSquare90(old, gridSize))
   );
@@ -587,9 +593,6 @@ export default function GameCube({ onBack, onNavigate }) {
   const actionTimeoutRef = useRef(null);
 
   const totalCubes = heights.reduce((s, h) => s + h, 0);
-  const activeCfg =
-    schoolLevel === 'universitas' ? UNIVERSITY_CONFIG[universityDifficulty] : GRID_CONFIG[schoolLevel];
-  const maxSeconds = activeCfg?.seconds || 40;
 
   const rules =
     lang === 'en'
@@ -721,7 +724,7 @@ export default function GameCube({ onBack, onNavigate }) {
   const adjustAnswer = (delta) => {
     if (feedback !== null) return;
     const currentVal = parseInt(answerInput, 10) || 0;
-    const nextVal = Math.max(1, Math.min(200, currentVal + delta));
+    const nextVal = Math.max(1, Math.min(maxAnswer, currentVal + delta));
     setAnswerInput(String(nextVal));
     inputRef.current?.focus({ preventScroll: true });
   };
@@ -760,7 +763,7 @@ export default function GameCube({ onBack, onNavigate }) {
   const timerRatio = Math.max(0, Math.min(100, (timer / maxSeconds) * 100));
   const timerStateClass = timer <= 8 ? 'is-urgent' : timer <= 15 ? 'is-warn' : '';
   const rotateCountdown = challenge.id === 'turning-stack' ? 5 - (challenge.seconds % 5) : null;
-  const memoryCountdown = challenge.id === 'memory-stack' && timer > 16 ? timer - 16 : null;
+  const memoryCountdown = challenge.id === 'memory-stack' && timer > memoryCutoff ? timer - memoryCutoff : null;
 
   useGameCheckpoint(
     'cube',
@@ -956,7 +959,7 @@ export default function GameCube({ onBack, onNavigate }) {
                 ref={inputRef}
                 type="number"
                 min="1"
-                max="200"
+                max={maxAnswer}
                 inputMode="numeric"
                 pattern="[0-9]*"
                 className="cube-answer-input"
@@ -969,7 +972,7 @@ export default function GameCube({ onBack, onNavigate }) {
               <button
                 type="button"
                 className="cube-step-btn"
-                disabled={feedback !== null || (parseInt(answerInput, 10) || 0) >= 200}
+                disabled={feedback !== null || (parseInt(answerInput, 10) || 0) >= maxAnswer}
                 onClick={() => adjustAnswer(1)}
                 aria-label={lang === 'en' ? 'Increase by 1' : 'Tambah 1'}
               >

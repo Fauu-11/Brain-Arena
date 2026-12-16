@@ -353,7 +353,7 @@ export default function GameMaze({ onBack, onNavigate }) {
 
   const move = useCallback(
     (direction) => {
-      if (gameState !== 'playing' || paused || !maze.length) return;
+      if (gameState !== 'playing' || paused || challenge.failed || !maze.length) return;
       setFacing(direction);
       const next = moveInMaze(maze, config.rows, config.cols, position, direction);
       if (next === position) {
@@ -382,7 +382,7 @@ export default function GameMaze({ onBack, onNavigate }) {
   // Memungkinkan pemain mengetuk petak tetangga langsung untuk melangkah
   const handleCellStep = useCallback(
     (index) => {
-      if (gameState !== 'playing' || paused) return;
+      if (gameState !== 'playing' || paused || challenge.failed) return;
       const pRow = Math.floor(position / config.cols);
       const pCol = position % config.cols;
       const cRow = Math.floor(index / config.cols);
@@ -404,7 +404,7 @@ export default function GameMaze({ onBack, onNavigate }) {
       const element = event.target;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(element?.tagName) || element?.isContentEditable) return;
 
-      if ((event.key === 'p' || event.key === 'P') && gameState === 'playing') {
+      if ((event.key === 'p' || event.key === 'P') && gameState === 'playing' && !challenge.failed) {
         event.preventDefault();
         setPaused((v) => !v);
         return;
@@ -412,14 +412,14 @@ export default function GameMaze({ onBack, onNavigate }) {
 
       const direction = DIR_KEYS[event.key];
       if (!direction) return;
-      if (gameState === 'playing' && !paused) {
+      if (gameState === 'playing' && !paused && !challenge.failed) {
         event.preventDefault();
         move(direction);
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [gameState, paused, move]);
+  }, [gameState, paused, challenge.failed, move]);
 
   const startGame = useCallback(() => {
     const nextMaze = generateMaze(config.rows, config.cols, random);

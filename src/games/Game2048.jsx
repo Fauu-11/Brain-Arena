@@ -621,6 +621,9 @@ export default function Game2048({ onBack, onNavigate }) {
               }}
               onMouseDown={mouseDown}
               onMouseUp={mouseUp}
+              onMouseLeave={() => {
+                touch.current = null;
+              }}
             >
               {board.map((value, index) => {
                 const isPop = popIndices.has(index);

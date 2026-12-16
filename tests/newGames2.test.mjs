@@ -90,11 +90,11 @@ test('ten new games support every level, all 30 Universitas rules and complete p
     const logic = await server.ssrLoadModule('/src/utils/newGames2.js');
     const click = async node => act(async () => node.props.onClick());
     const keypadDigit = async digit => {
-      const pad = renderer.root.findByProps({ className: 'extra-keypad' });
+      const pad = renderer.root.find(n => typeof n.props?.className === 'string' && n.props.className.split(' ').includes('extra-keypad'));
       await act(async () => pad.findAllByType('button').find(n => n.children.some(value => String(value) === String(digit))).props.onClick());
     };
     const checkButton = async label => {
-      await act(async () => renderer.root.findAll(n => n.type === 'button' && n.children.includes(label))[0].props.onClick());
+      await act(async () => renderer.root.findAll(n => n.type === 'button' && n.children.some(c => String(c).includes(label)))[0].props.onClick());
     };
     for (const [id, name] of Object.entries(names)) for (const option of [...['sd', 'smp', 'sma', 'sma-plus'].map(level => ({ level, variant: null })), ...engine.UNIVERSITY_GAMEPLAY[id].map(variant => ({ level: 'universitas', variant }))]) {
       const { level, variant } = option;
@@ -126,11 +126,11 @@ test('ten new games support every level, all 30 Universitas rules and complete p
         const puzzle = data().puzzle;
         for (let i = 0; i < puzzle.size * puzzle.size; i++) {
           const wantSea = puzzle.solution[i] === 0;
-          const modeButton = renderer.root.findAll(n => n.type === 'button' && n.children.includes(wantSea ? 'Laut' : 'Darat'))[0];
+          const modeButton = renderer.root.findAll(n => n.type === 'button' && n.findAll(c => c.children?.some(t => typeof t === 'string' && t.includes(wantSea ? 'Laut' : 'Darat'))).length > 0)[0];
           await click(modeButton);
           await click(renderer.root.findByProps({ 'data-nurikabe-cell': i }));
         }
-        await checkButton('Periksa');
+        await checkButton('Periksa papan');
       }
       if (id === 'sokoban') {
         const solution = logic.sokobanSolve(data().state);

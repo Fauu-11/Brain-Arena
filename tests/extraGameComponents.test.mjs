@@ -71,7 +71,7 @@ test('five new games support every level, all 15 Universitas rules and complete 
     if(variant?.id==='rotating-loop')await seconds(20);
     if(variant?.id==='fading-loop-clues'){await seconds(12);assert.ok(renderer.root.findAllByProps({className:'slither-clue'}).every(n=>n.children.length===0||n.children.includes('?')));}
     const solution=[...data().puzzle.solution];for(let index=0;index<solution.length;index++)if(solution[index]===1&&data().marks[index]!==1){await act(async()=>renderer.root.findByProps({'data-loop-edge':index}).props.onClick());if(variant?.id==='permanent-loop'){await act(async()=>renderer.root.findByProps({'data-loop-edge':index}).props.onClick());assert.equal(data().marks[index],1);}}
-    await act(async()=>renderer.root.findAll(n=>n.type==='button'&&n.children.includes('Periksa'))[0].props.onClick());
+    await act(async()=>renderer.root.findAll(n=>n.type==='button'&&n.children.some(c=>String(c).includes('Periksa papan')))[0].props.onClick());
    }
    assert.ok(renderer.root.findAllByProps({className:'play-result'}).length,`${id}/${level}/${variant?.id}: solved through controls`);
    assert.ok(JSON.stringify(renderer.toJSON()).includes('Tantangan selesai!'));

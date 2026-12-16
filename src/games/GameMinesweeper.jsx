@@ -720,6 +720,7 @@ export default function GameMinesweeper({ onBack, onNavigate }) {
             onClick={() => handlePrimary(index)}
             onContextMenu={(event) => {
               event.preventDefault();
+              if (longPressTriggered.current === index) return;
               toggleFlag(index);
             }}
             onPointerDown={(event) => onPointerDown(event, index)}

@@ -745,7 +745,7 @@ export default function Game300({ onBack, onNavigate }) {
       const smaKeys = ['smaAdvLog', 'smaAdvSequences', 'smaInfiniteGeom', 'smaInduction', 'smaFinance'];
       if (smaKeys.includes(key) && !smaKeys.some((k) => next[k])) return prev;
 
-      const univKeys = ['basicArithmetic', 'factorial', 'exponentiation', 'root', 'baseConversion'];
+      const univKeys = ['basicArithmetic', 'additionSubtraction', 'multiplicationDivision', 'mixed', 'factorial', 'exponentiation', 'root', 'baseConversion'];
       if (univKeys.includes(key) && !univKeys.some((k) => next[k])) return prev;
 
       return next;
@@ -1142,6 +1142,7 @@ export default function Game300({ onBack, onNavigate }) {
 
   // ─── PRACTICE MODE LOGIC ───────────────────────────────────────────────────
   const startPracticeMode = () => {
+    if (practiceTimeoutRef.current) clearTimeout(practiceTimeoutRef.current);
     beginGameSession('300');
     setMode('practice');
     setPracticeCount(0);
@@ -1286,6 +1287,7 @@ export default function Game300({ onBack, onNavigate }) {
   };
 
   const handleExit = () => {
+    if (practiceTimeoutRef.current) clearTimeout(practiceTimeoutRef.current);
     if (['war', 'practice'].includes(mode)) {
       recordGameCompletion('300', { outcome: 'loss', reason: 'surrender' });
     }
