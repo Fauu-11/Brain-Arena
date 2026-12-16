@@ -259,7 +259,7 @@ export const LEARN_TRACKS_MATH_SMP8 = [
           },
           {
             "answer": 3,
-            "explain": "U_6 = 4 + (6 - 1)b = 20, jadi (6 - 1)b = 16, b = 3.2.",
+            "explain": "U_6 = 4 + (6 - 1)b = 20, jadi (6 - 1)b = 16, b = 3,2.",
             "options": [
               "4,2",
               "2,2",
@@ -3207,7 +3207,7 @@ export const LEARN_TRACKS_MATH_SMP8 = [
               "x = 3, y = 2",
               "x = 2, y = 2",
               "x = 2, y = 3",
-              "NaN"
+              "x = 1, y = 3"
             ],
             "q": "Penyelesaian dari sistem x + y = 4 dan 2x - y = 2 adalah ..."
           },

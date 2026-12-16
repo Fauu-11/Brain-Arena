@@ -179,7 +179,7 @@ export const LEARN_TRACKS_MATH_SD12 = [
           { q: '4 + 13 = ...', options: ['16', '15', '17', '18'], answer: 2, explain: '4 + 13 = 17.' },
           { q: '15 - 8 = ...', options: ['6', '7', '8', '9'], answer: 1, explain: '15 - 8 = 7.' },
           { q: 'Ani mempunyai 11 apel, diberi 6 apel lagi. Jumlah apel Ani ...', options: ['16', '17', '18', '15'], answer: 1, explain: '11 + 6 = 17.' },
-          { q: 'Ada 18 burung, 5 burung terbang pergi. Burung yang tersisa ...', options: ['12', '13', '14', '11'], answer: 2, explain: '18 - 5 = 13.' },
+          { q: 'Ada 18 burung, 5 burung terbang pergi. Burung yang tersisa ...', options: ['12', '13', '14', '11'], answer: 1, explain: '18 - 5 = 13.' },
           { q: 'Di meja ada 12 buku, diambil 9 buku. Sisa buku ...', options: ['2', '4', '3', '5'], answer: 2, explain: '12 - 9 = 3.' },
           { q: 'Budi mempunyai 8 kelereng, membeli lagi 7 kelereng. Kelereng Budi ...', options: ['14', '16', '15', '13'], answer: 2, explain: '8 + 7 = 15.' },
           { q: 'Siti mempunyai 20 permen, dimakan 11 permen. Sisa permen ...', options: ['8', '10', '9', '11'], answer: 2, explain: '20 - 11 = 9.' },

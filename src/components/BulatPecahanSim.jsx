@@ -60,6 +60,7 @@ const MUTED = '#6b5a5f';
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOutBack = t => { const c1 = 1.70158; const c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 export const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = b; b = a % b; a = t; } return a || 1; };
 export const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
@@ -71,7 +72,7 @@ export function fractionMath({ n1, d1, n2, d2, op }) {
   const eN2 = n2 * (cD / d2);
   const resN = op === '+' ? eN1 + eN2 : eN1 - eN2;
   const g = gcd(resN, cD);
-  return { cD, eN1, eN2, resN, simp: cD / g !== cD ? ` = ${resN / g}/${cD / g}` : '' };
+  return { cD, eN1, eN2, resN, simp: resN !== 0 && cD / g !== cD ? ` = ${resN / g}/${cD / g}` : '' };
 }
 
 export function decimalMath({ val1, val2, op }) {
@@ -241,7 +242,7 @@ function drawOcean(ctx, w, top, height, currentVal, step, t, bubbles) {
     ctx.stroke();
   }
   const fishY = valToY(clamp(currentVal, -10, 4));
-  drawFish(ctx, w * 0.42, fishY, 26, step !== 2 || currentVal >= 0, Math.sin(t * 2.2) * 4);
+  drawFish(ctx, w * 0.42, fishY, 26, step !== 2 || data.delta >= 0, Math.sin(t * 2.2) * 4);
   ctx.fillStyle = '#fff';
   ctx.font = '800 13px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -497,38 +498,47 @@ function drawFractionScene(ctx, w, h, data, step, t) {
 function drawDecimalScene(ctx, w, h, data, step, _t) {
   const { val1, val2, op } = data;
   const { c1, c2, cRes, hasCarry } = decimalMath(data);
-  const gridSize = Math.min(w - 48, 300);
+  const maxBoxes = Math.max(c1, op === '+' ? c1 + c2 : c1);
+  const gridCount = maxBoxes > 100 ? 2 : 1;
+  const gap = 16;
+  const gridSize = gridCount === 2 ? Math.min((w - 56 - gap) / 2, 220) : Math.min(w - 48, 300);
   const cell = gridSize / 10;
-  const gx = (w - gridSize) / 2;
+  const totalW = gridCount * gridSize + (gridCount - 1) * gap;
+  const startX = (w - totalW) / 2;
   const gy = 56;
   ctx.font = '800 13px system-ui, sans-serif';
   ctx.fillStyle = INK;
   ctx.textAlign = 'left';
-  ctx.fillText('Grid 10×10 = 1 satuan utuh (tiap kotak 0,01)', gx, gy - 12);
+  ctx.fillText(gridCount === 2 ? '2 Grid 10×10 = 2 satuan utuh (tiap kotak 0,01)' : 'Grid 10×10 = 1 satuan utuh (tiap kotak 0,01)', startX, gy - 12);
   const filledUntil = step === 0 ? 0 : step === 1 ? c1 : op === '+' ? c1 + c2 : c1 - c2;
-  const shown = clamp(filledUntil, 0, 100);
-  for (let i = 0; i < 100; i++) {
-    const row = Math.floor(i / 10);
-    const col = i % 10;
-    let fill = '#fff';
-    if (i < shown) fill = i < c1 ? ROSE : '#2563eb';
-    if (op === '-' && step >= 2 && i >= c1 - c2 && i < c1) fill = '#fee2e2';
-    if (step === 2 && op === '+' && hasCarry && i >= c1 + c2 - 10 && i < c1 + c2) fill = '#059669';
-    ctx.fillStyle = fill;
-    ctx.fillRect(gx + col * cell, gy + row * cell, cell, cell);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(gx + col * cell, gy + row * cell, cell, cell);
+  const shown = clamp(filledUntil, 0, gridCount * 100);
+  const carryStart = Math.floor(c1 / 10) * 10;
+  for (let gIdx = 0; gIdx < gridCount; gIdx++) {
+    const gx = startX + gIdx * (gridSize + gap);
+    for (let i = 0; i < 100; i++) {
+      const boxIdx = gIdx * 100 + i;
+      const row = Math.floor(i / 10);
+      const col = i % 10;
+      let fill = '#fff';
+      if (boxIdx < shown) fill = boxIdx < c1 ? ROSE : '#2563eb';
+      if (op === '-' && step >= 2 && boxIdx >= c1 - c2 && boxIdx < c1) fill = '#fee2e2';
+      if (step === 2 && op === '+' && hasCarry && boxIdx >= carryStart && boxIdx < carryStart + 10) fill = '#059669';
+      ctx.fillStyle = fill;
+      ctx.fillRect(gx + col * cell, gy + row * cell, cell, cell);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(gx + col * cell, gy + row * cell, cell, cell);
+    }
   }
   ctx.fillStyle = ROSE;
-  ctx.fillRect(gx, gy - 30, 12, 12);
+  ctx.fillRect(startX, gy - 30, 12, 12);
   ctx.fillStyle = INK;
   ctx.font = '700 11px system-ui, sans-serif';
-  ctx.fillText(`= ${fmtComma(val1)}`, gx + 16, gy - 20);
+  ctx.fillText(`= ${fmtComma(val1)}`, startX + 16, gy - 20);
   ctx.fillStyle = '#2563eb';
-  ctx.fillRect(gx + 90, gy - 30, 12, 12);
+  ctx.fillRect(startX + 90, gy - 30, 12, 12);
   ctx.fillStyle = INK;
-  ctx.fillText(`= ${fmtComma(val2)}`, gx + 106, gy - 20);
+  ctx.fillText(`= ${fmtComma(val2)}`, startX + 106, gy - 20);
   const resY = gy + gridSize + 34;
   ctx.textAlign = 'center';
   if (step >= 3) {
@@ -599,19 +609,26 @@ export default function BulatPecahanSim() {
   const applyCustom = () => {
     let next = null;
     if (module === 'integer') {
-      const start = parseInt(exStart, 10);
-      const delta = parseInt(exDelta, 10);
-      if (!Number.isFinite(start) || !Number.isFinite(delta)) return;
-      next = { label: 'Angka sendiri', title: `Bilangan Bulat (${start} + ${delta})`, desc: `Posisi awal ${start}, lalu bergerak ${delta >= 0 ? 'naik' : 'turun'} ${Math.abs(delta)}.`, scene: 'ocean', start: clamp(start, -10, 10), delta: clamp(delta, -10, 10) };
+      const rawStart = parseInt(exStart, 10);
+      const rawDelta = parseInt(exDelta, 10);
+      if (!Number.isFinite(rawStart) || !Number.isFinite(rawDelta)) return;
+      const start = clamp(rawStart, -10, 10);
+      const delta = clamp(rawDelta, -10 - start, 10 - start);
+      next = { label: 'Angka sendiri', title: `Bilangan Bulat (${start} + ${delta})`, desc: `Posisi awal ${start}, lalu bergerak ${delta >= 0 ? 'naik' : 'turun'} ${Math.abs(delta)}.`, scene: 'ocean', start, delta };
     } else if (module === 'fraction') {
       const n1 = parseInt(exFrac.n1, 10); const d1 = parseInt(exFrac.d1, 10);
       const n2 = parseInt(exFrac.n2, 10); const d2 = parseInt(exFrac.d2, 10);
       if (![n1, d1, n2, d2].every(Number.isFinite) || d1 <= 0 || d2 <= 0 || n1 < 0 || n2 < 0) return;
-      next = { label: 'Pecahan sendiri', title: `Pecahan (${n1}/${d1} ${exFrac.op} ${n2}/${d2})`, desc: `Samakan penyebut ${n1}/${d1} dan ${n2}/${d2} dengan KPK, lalu ${exFrac.op === '+' ? 'satukan' : 'kurangkan'}.`, n1, d1, n2, d2, op: exFrac.op };
+      const swap = exFrac.op === '-' && n1 * d2 < n2 * d1;
+      const aN = swap ? n2 : n1; const aD = swap ? d2 : d1;
+      const bN = swap ? n1 : n2; const bD = swap ? d1 : d2;
+      next = { label: 'Pecahan sendiri', title: `Pecahan (${aN}/${aD} ${exFrac.op} ${bN}/${bD})`, desc: `Samakan penyebut ${aN}/${aD} dan ${bN}/${bD} dengan KPK, lalu ${exFrac.op === '+' ? 'satukan' : 'kurangkan'}.`, n1: aN, d1: aD, n2: bN, d2: bD, op: exFrac.op };
     } else {
-      const parseDec = s => { const v = parseFloat(String(s).replace(',', '.')); return Number.isFinite(v) ? v : null; };
-      const v1 = parseDec(exDec.v1); const v2 = parseDec(exDec.v2);
+      const parseDec = s => { const v = parseFloat(String(s).replace(',', '.')); return Number.isFinite(v) ? clamp(v, 0.01, 1.99) : null; };
+      let v1 = parseDec(exDec.v1); let v2 = parseDec(exDec.v2);
       if (v1 === null || v2 === null) return;
+      if (exDec.op === '-' && v1 < v2) [v1, v2] = [v2, v1];
+      if (exDec.op === '+' && v1 + v2 > 2) v2 = Number(Math.max(0.01, 2 - v1).toFixed(2));
       next = { label: 'Desimal sendiri', title: `Desimal (${fmtComma(v1)} ${exDec.op} ${fmtComma(v2)})`, desc: `Luruskan koma, lalu hitung ${fmtComma(v1)} ${exDec.op} ${fmtComma(v2)} pada grid perseratusan.`, val1: v1, val2: v2, op: exDec.op };
     }
     setCustom(next); setStep(0); setPlaying(true); animRef.current.progress = 0;

@@ -173,6 +173,10 @@ export function parseAnimParams(visual, value) {
       return { min, max, mark: Number.isFinite(mark) ? mark : null };
     }
     case 'fraction': {
+      if (!v.includes('/')) {
+        const whole = parseCount(v, 1, 12);
+        return { numer: whole, denom: 1 };
+      }
       const [a, b] = v.split('/').map(s => parseCount(s, 1, 12));
       return { numer: Math.min(a || 1, b || 2), denom: Math.max(1, b || 2) };
     }
@@ -205,6 +209,8 @@ export function parseAnimParams(visual, value) {
     }
     case 'grid':
     default: {
+      const cm = v.match(/^\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)$/);
+      if (cm) return { rows: 1, cols: 1, coordX: Number(cm[1]), coordY: Number(cm[2]) };
       const [r, c] = v.split('x').map(s => parseCount(s, 3, 10));
       return { rows: Math.max(1, r || 3), cols: Math.max(1, c || 3) };
     }
@@ -1666,10 +1672,11 @@ function drawMainCanvas(ctx, w, h, frame, params, rawT, smoothT, time, dt, simSt
 
       ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = SLATE;
-      ctx.textAlign = 'right';
-      ctx.fillText(`a = ${Math.round(a)}`, x0 - 10, (y0 + y1) / 2);
       ctx.textAlign = 'center';
-      ctx.fillText(`b = ${Math.round(b)}`, (x0 + x1) / 2, y0 + 20);
+      ctx.fillText(`a = ${Math.round(a)}`, (x0 + x1) / 2, y0 + 20);
+      ctx.textAlign = 'right';
+      ctx.fillText(`b = ${Math.round(b)}`, x0 - 10, (y0 + y1) / 2);
+      ctx.textAlign = 'center';
       ctx.fillStyle = ROSE_DARK;
       ctx.fillText(`c = ${Math.round(c)}`, (x0 + x1) / 2 + 28, (y0 + y1) / 2 - 6);
       break;
@@ -1778,7 +1785,11 @@ function drawMainCanvas(ctx, w, h, frame, params, rawT, smoothT, time, dt, simSt
     }
 
     default:
-      drawGridOrDecimalScene(ctx, w, h, params, rawT, null);
+      if (Number.isFinite(params?.coordX) && Number.isFinite(params?.coordY)) {
+        drawMainCanvas(ctx, w, h, 'coordinate', { points: [{ x: params.coordX, y: params.coordY }] }, prevParams, destParams, rawT, time);
+      } else {
+        drawGridOrDecimalScene(ctx, w, h, params, rawT, null);
+      }
       break;
   }
 }
@@ -1816,6 +1827,7 @@ export default function LearnAnimation({ animation }) {
     firstAnchor: null,
     customState: null
   });
+  const progressBarRef = useRef(null);
 
   liveRef.current.frame = frame;
   liveRef.current.prev = prev;
@@ -1851,25 +1863,26 @@ export default function LearnAnimation({ animation }) {
     const fLast = frames[frames.length - 1];
 
     if (fLast && fLast.value) {
-      const ansVal = String(fLast.value);
+      const rawVal = String(fLast.value);
+      const ansVal = rawVal.includes(':') && /^-?\d+-\d+:-?\d+$/.test(rawVal) ? rawVal.split(':')[1] : rawVal;
       const distractors = [
-        ansVal.replace(/\d+/, m => String(Number(m) + 2)),
-        ansVal.replace(/\d+/, m => String(Math.max(1, Number(m) - 1))),
+        ansVal.replace(/-?\d+/, m => String(Number(m) + 2)),
+        ansVal.replace(/-?\d+/, m => String(Number(m) - 1)),
         '0'
       ].filter((v, idx, arr) => v !== ansVal && arr.indexOf(v) === idx);
-      const options = [ansVal, ...distractors.slice(0, 3)];
-      // Nilai tanpa angka (mis. nama bangun) hanya menghasilkan 2 opsi;
-      // tambal sampai 4 dari nilai frame lain / angka biasa.
+      const rawOptions = [ansVal, ...distractors.slice(0, 3)];
       const padPool = frames.map(f => String(f.value)).concat(['1', '2', '3', '4', '5', '10']);
-      while (options.length < 4) {
-        const cand = padPool.find(v => !options.includes(v));
+      while (rawOptions.length < 4) {
+        const cand = padPool.find(v => !rawOptions.includes(v));
         if (!cand) break;
-        options.push(cand);
+        rawOptions.push(cand);
       }
+      const shift = frames.length % rawOptions.length;
+      const options = rawOptions.map((_, i) => rawOptions[(i + shift) % rawOptions.length]);
       list.push({
         q: `Berdasarkan simulasi "${animation?.title || 'materi ini'}", berapakah nilai visual pada langkah akhir?`,
         options,
-        ans: 0,
+        ans: options.indexOf(ansVal),
         explain: fLast.caption
       });
     }
@@ -1938,8 +1951,12 @@ export default function LearnAnimation({ animation }) {
     const dur = TRANSITION_MS / speed;
     const tick = now => {
       const p = Math.min(1, (now - start) / dur);
-      setProgress(p);
+      liveRef.current.progress = p;
+      if (progressBarRef.current && frames.length > 0) {
+        progressBarRef.current.style.width = `${((frame + p) / frames.length) * 100}%`;
+      }
       if (p < 1) raf = requestAnimationFrame(tick);
+      else setProgress(1);
     };
     raf = requestAnimationFrame(tick);
     return () => {
@@ -2024,7 +2041,7 @@ export default function LearnAnimation({ animation }) {
   // Loop Konfeti Kuis Mini
   useEffect(() => {
     const cCanvas = confettiRef.current;
-    if (!cCanvas || typeof cCanvas.getContext !== 'function' || !quizMode) return undefined;
+    if (!cCanvas || typeof cCanvas.getContext !== 'function' || !quizMode || liveRef.current.confetti.length === 0) return undefined;
     const cCtx = cCanvas.getContext('2d');
     if (!cCtx) return undefined;
 
@@ -2045,6 +2062,7 @@ export default function LearnAnimation({ animation }) {
       const dt = Math.min((ts - last) / 1000, 0.05);
       last = ts;
       cCtx.clearRect(0, 0, cCanvas.clientWidth, cCanvas.clientHeight);
+      liveRef.current.confetti = liveRef.current.confetti.filter(p => p.y < cCanvas.clientHeight + 30);
       liveRef.current.confetti.forEach(p => {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
@@ -2057,11 +2075,11 @@ export default function LearnAnimation({ animation }) {
         cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
         cCtx.restore();
       });
-      raf = requestAnimationFrame(loop);
+      if (liveRef.current.confetti.length > 0) raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [quizMode, quizIdx]);
+  }, [quizMode, quizIdx, quizAnswered]);
 
   if (frames.length === 0) return null;
   const current = effectiveFrame || frames[frame];
@@ -2129,11 +2147,12 @@ export default function LearnAnimation({ animation }) {
       });
     } else if (v === 'clock') {
       const p = parseAnimParams('clock', baseFrame.value);
+      const h = p.hour === 0 ? 12 : p.hour || 7;
       setCustomVal({
         type: 'clock',
-        hour: p.hour || 7,
+        hour: h,
         minute: p.minute || 30,
-        rawValue: `${p.hour || 7}:${String(p.minute || 30).padStart(2, '0')}`
+        rawValue: `${h}:${String(p.minute || 30).padStart(2, '0')}`
       });
     } else if (v === 'angle') {
       const p = parseAnimParams('angle', baseFrame.value);
@@ -2374,9 +2393,11 @@ export default function LearnAnimation({ animation }) {
           >
             <Icon name={soundEnabled ? 'sound' : 'muted'} size={15} /> {soundEnabled ? 'Suara' : 'Diam'}
           </button>
-          <button type="button" className="la-btn-outline" onClick={handleToggleExplore}>
-            {exploreMode ? 'Selesai Eksplorasi' : 'Coba Sendiri'}
-          </button>
+          {(exploreMode || (baseFrame && ['numberline', 'fraction', 'grid', 'clock', 'angle', 'count'].includes(baseFrame.visual) && !/^\(\s*-?\d+\s*,\s*-?\d+\s*\)$/.test(String(baseFrame.value || '')))) && (
+            <button type="button" className="la-btn-outline" onClick={handleToggleExplore}>
+              {exploreMode ? 'Selesai Eksplorasi' : 'Coba Sendiri'}
+            </button>
+          )}
           {quizQuestions.length > 0 && (
             <button
               type="button"
@@ -2651,6 +2672,7 @@ export default function LearnAnimation({ animation }) {
 
             <div className="learn-animation-progress" style={{ width: '100%', height: '6px', background: '#e7dddd' }}>
               <div
+                ref={progressBarRef}
                 className="learn-animation-progress-fill"
                 style={{
                   width: `${overall * 100}%`,

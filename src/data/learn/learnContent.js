@@ -43,6 +43,8 @@ export const UJIAN_KEY = '__ujian__';
 export const QUIZ_QUESTIONS = 10;
 export const UJIAN_OPTIONS = [50];
 export const UJIAN_BAB_OPTIONS = [10, 20, 30, 40, 50];
+export const ujianOptions = bankLen => (bankLen >= 50 ? UJIAN_OPTIONS : bankLen > 0 ? [bankLen] : []);
+export const ujianBabOptions = bankLen => (bankLen >= 10 ? UJIAN_BAB_OPTIONS : bankLen > 0 ? [bankLen] : []);
 export const SECONDS_PER_QUESTION = 60;
 
 export const trackKey = track => (track.grade ? `${track.subject}-${track.level}-${track.grade}` : `${track.subject}-${track.level}`);
@@ -75,7 +77,9 @@ export function drawFresh(items, n, scope) {
   const last = readJSON(LAST_DRAW_KEY, {}) || {};
   const excluded = new Set(last[scope] || []);
   const fresh = items.filter(q => !excluded.has(q.q));
-  const drawn = drawRandom(fresh.length >= n ? fresh : items, n);
+  const drawn = fresh.length >= n
+    ? drawRandom(fresh, n)
+    : [...drawRandom(fresh, fresh.length), ...drawRandom(items.filter(q => excluded.has(q.q)), n - fresh.length)];
   writeJSON(LAST_DRAW_KEY, { ...last, [scope]: drawn.map(q => q.q) });
   return drawn;
 }
@@ -132,8 +136,11 @@ export function ujianEntry(progress, track) {
 
 export function withUjianBab(progress, track, chapterId, correct, total) {
   const prev = chapterEntry(progress, track, chapterId);
-  const best = Math.max(prev.ujianBabBest ?? -1, correct);
-  return setChapterEntry(progress, track, chapterId, { ujianBabBest: best, ujianBabTotal: total });
+  const prevRatio = typeof prev.ujianBabBest === 'number' && prev.ujianBabTotal > 0 ? prev.ujianBabBest / prev.ujianBabTotal : -1;
+  const nextRatio = total > 0 ? correct / total : 0;
+  if (nextRatio < prevRatio) return progress;
+  if (nextRatio === prevRatio && (prev.ujianBabTotal ?? 0) > total) return progress;
+  return setChapterEntry(progress, track, chapterId, { ujianBabBest: correct, ujianBabTotal: total });
 }
 
 export function ujianBabEntry(progress, track, chapterId) {

@@ -141,6 +141,11 @@ test('SD and SMP Math grade banks support 50-question grade exams and 10-50 ques
       }
     }
     assert.ok(quizQuestions(track.chapters[0]) >= 5 && quizQuestions(track.chapters[0]) <= 10, 'quiz size');
+    for (const chapter of track.chapters) {
+      for (const q of [...(chapter.practice || []), ...(chapter.bank || [])]) {
+        assert.equal(new Set(q.options).size, q.options.length, `${chapter.id}: duplicate options in "${q.q}"`);
+      }
+    }
   }
 });
 
@@ -257,6 +262,23 @@ test('drawFresh does not repeat the previous attempt when the bank allows it', (
   assert.equal(new Set([...first, ...second].map(q => q.q)).size, 20, 'two consecutive draws share no question');
   const full = drawFresh(pool, 50, 'test-scope-drawfresh-full');
   assert.equal(full.length, 50, 'drawing the whole bank falls back to the full pool');
+  // When remaining fresh < n, all remaining fresh items are included first.
+  const first30 = drawFresh(pool, 30, 'test-scope-drawfresh-topup');
+  const second30 = drawFresh(pool, 30, 'test-scope-drawfresh-topup');
+  const firstSet = new Set(first30.map(q => q.q));
+  const freshInSecond = second30.filter(q => !firstSet.has(q.q));
+  assert.equal(freshInSecond.length, 20, 'all 20 remaining fresh questions are drawn before repeating');
+});
+
+test('ujianOptions, ujianBabOptions, and withUjianBab handle small banks and ratio comparison', async () => {
+  const { withUjianBab, ujianOptions, ujianBabOptions } = await import('../src/data/learn/learnContent.js');
+  assert.deepEqual(ujianOptions(27), [27]);
+  assert.deepEqual(ujianBabOptions(9), [9]);
+  const track = { subject: 'matematika', level: 'sd', grade: 1 };
+  let prog = withUjianBab({}, track, 'bab-1', 9, 10);
+  prog = withUjianBab(prog, track, 'bab-1', 8, 50);
+  assert.equal(prog['matematika-sd-1']['bab-1'].ujianBabBest, 9);
+  assert.equal(prog['matematika-sd-1']['bab-1'].ujianBabTotal, 10);
 });
 
 test('shuffleOptions keeps the same correct option text and option set', () => {

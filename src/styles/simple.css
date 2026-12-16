@@ -148,7 +148,8 @@ html.reduce-motion .simple-game-card{transition:none}html.reduce-motion .simple-
 .learn-animation-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .learn-animation-controls .ba-button{display:inline-flex;align-items:center;gap:6px}
 .learn-animation-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
-.learn-animation-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--theme-accent-text);background:transparent;cursor:pointer;padding:0}
+.learn-animation-dot{position:relative;width:12px;height:12px;border-radius:50%;border:2px solid var(--theme-accent-text);background:transparent;cursor:pointer;padding:0}
+.learn-animation-dot::after{content:'';position:absolute;inset:-14px}
 .learn-animation-dot.selected{background:var(--theme-accent-text)}
 .learn-quick-tips{border:1px solid var(--theme-border);border-radius:14px;padding:16px 18px;background:var(--theme-accent-surface);margin-bottom:16px}
 .learn-quick-tips h3{margin-bottom:8px}
@@ -162,6 +163,8 @@ html.reduce-motion .simple-game-card{transition:none}html.reduce-motion .simple-
 .learn-example ol{margin:8px 0 8px 20px;display:grid;gap:6px;line-height:1.55}
 .learn-answer{margin-top:10px}
 .learn-wide{width:100%;margin-bottom:10px}
+.learn-quiz-nav{display:flex;gap:10px;margin-bottom:10px;align-items:stretch}
+.learn-quiz-nav .learn-wide{margin-bottom:0;flex:1}
 .learn-question{border:1px solid var(--theme-border);border-radius:14px;padding:18px;background:var(--theme-surface);margin-bottom:14px}
 .learn-question>p{font-size:17px;line-height:1.55;margin-bottom:14px}
 .learn-options{display:grid;gap:10px}

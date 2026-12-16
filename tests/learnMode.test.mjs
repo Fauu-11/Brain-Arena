@@ -139,6 +139,18 @@ test('LearnMode opens Matematika SMP grades 7-9 and a Kelas 7 chapter', { timeou
     await act(async () => { studyCard.props.onClick(); });
     assert.match(text(), /Cara Cepat/);
     assert.ok(renderer.root.findByProps({ className: 'learn-animation' }), 'animation player exists');
+    // Back from study -> chapter -> chapters -> grades (not subjects) for Matematika SMP.
+    const clickBack = async () => act(async () => { renderer.root.findAll(n => n.type === 'button' && n.children?.some(c => String(c).includes('Kembali')))[0].props.onClick(); });
+    await clickBack(); // chapter
+    await clickBack(); // chapters
+    await clickBack(); // grades
+    assert.equal(renderer.root.findAllByProps({ className: 'learn-grade-card' }).length, 3, 'back from SMP chapters returns to grades');
+    await clickBack(); // subjects
+    // Matematika SMA Ujian setup is playable (not permanently disabled).
+    await act(async () => { renderer.root.findAllByProps({ className: 'learn-level-card' })[2].props.onClick(); });
+    await act(async () => { renderer.root.findByProps({ className: 'learn-ujian-card' }).props.onClick(); });
+    const startExamBtn = renderer.root.findAll(n => n.type === 'button' && String(n.props.className).includes('learn-wide'))[0];
+    assert.equal(startExamBtn.props.disabled, false, 'Matematika SMA exam start button is enabled');
     await act(async () => { renderer.unmount(); });
   } finally {
     await server.close();

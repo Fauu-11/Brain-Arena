@@ -60,7 +60,7 @@ export const LEARN_TRACKS_SCIENCE_SD12 = [
           { q: 'Contoh: Kucing makan dan tumbuh. Apakah kucing makhluk hidup?', steps: ['Kucing bernapas, bergerak, dan makan.', 'Kucing juga tumbuh dari kecil menjadi besar.', 'Jadi, kucing adalah makhluk hidup.'], answer: 'Ya, kucing makhluk hidup.' },
         ],
         practice: [
-          { q: 'Kucing bernapas dengan ...', options: ['Hidung', 'Daun', 'Akar', 'Insang'], answer: 0, explain: 'Kucing bernapas dengan hidung seperti manusia.' },
+          { q: 'Kucing bernapas dengan ...', options: ['Paru-paru', 'Daun', 'Akar', 'Insang'], answer: 0, explain: 'Kucing bernapas dengan paru-paru seperti manusia.' },
           { q: 'Tumbuhan dapat tumbuh menjadi ...', options: ['Besar', 'Batu', 'Kecil terus', 'Es'], answer: 0, explain: 'Tumbuhan kecil tumbuh menjadi besar.' },
           { q: 'Contoh benda tak hidup adalah ...', options: ['Kucing', 'Pohon', 'Batu', 'Ayam'], answer: 2, explain: 'Batu tidak bernapas dan tidak tumbuh.' },
           { q: 'Ikan bergerak dengan cara ...', options: ['Melompat', 'Terbang', 'Berenang', 'Merangkak'], answer: 2, explain: 'Ikan berenang di dalam air.' },
@@ -241,7 +241,7 @@ export const LEARN_TRACKS_SCIENCE_SD12 = [
           { q: 'Meja termasuk benda ...', options: ['Cair', 'Padat', 'Gas', 'Uap'], answer: 1, explain: 'Meja bentuknya tetap, jadi benda padat.' },
           { q: 'Buku termasuk benda ...', options: ['Cair', 'Gas', 'Padat', 'Uap'], answer: 2, explain: 'Buku bentuknya tetap, jadi benda padat.' },
           { q: 'Balon berisi udara, udara adalah benda ...', options: ['Beku', 'Cair', 'Padat', 'Gas'], answer: 3, explain: 'Udara adalah benda gas.' },
-          { q: 'Asap dari api termasuk benda ...', options: ['Padat', 'Cair', 'Gas', 'Es'], answer: 2, explain: 'Asap adalah benda gas yang naik ke udara.' },
+          { q: 'Uap air yang keluar dari cerek mendidih termasuk benda ...', options: ['Padat', 'Cair', 'Gas', 'Es'], answer: 2, explain: 'Uap air adalah air dalam wujud gas yang naik ke udara.' },
           { q: 'Air hujan yang jatuh adalah benda ...', options: ['Padat', 'Cair', 'Gas', 'Beku'], answer: 1, explain: 'Air hujan adalah air dalam wujud cair.' },
           { q: 'Es krim yang dibiarkan di luar akan ...', options: ['Membeku', 'Mencair', 'Menguap', 'Mengeras'], answer: 1, explain: 'Es krim yang hangat akan mencair.' },
           { q: 'Mentega yang dipanaskan akan ...', options: ['Membeku', 'Meleleh', 'Menguap', 'Mengeras'], answer: 1, explain: 'Mentega yang dipanaskan meleleh menjadi cair.' },

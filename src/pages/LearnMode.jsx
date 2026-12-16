@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import {
-  LEARN_SUBJECTS, LEARN_LEVELS, UJIAN_OPTIONS, UJIAN_BAB_OPTIONS, SECONDS_PER_QUESTION,
+  LEARN_SUBJECTS, LEARN_LEVELS, ujianOptions, ujianBabOptions, SECONDS_PER_QUESTION,
   getTrack, getChapter, loadProgress, saveProgress, gradeBank, quizQuestions, drawFresh, shuffleOptions, trackKey, levelGrades,
   withStudied, withPractice, withQuiz, withUjian, ujianEntry, trackSummary,
   withUjianBab,
@@ -51,11 +51,15 @@ export default function LearnMode({ onBack }) {
   const [qPicked, setQPicked] = useState(null);
   const [timeLeft, setTimeLeft] = useState(0);
   const [qDone, setQDone] = useState(false);
+  const [confirmQuit, setConfirmQuit] = useState(false);
 
   const track = subject && level ? getTrack(subject, level, grade) : null;
   const chapter = track && chapterId ? getChapter(track, chapterId) : null;
 
   const applyProgress = useCallback(next => { saveProgress(next); setProgress(next); }, []);
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
+  }, [screen]);
   const goSubjects = () => { setGrade(null); setScreen('subjects'); };
   const goGrades = () => setScreen('grades');
   const goChapters = () => setScreen('chapters');
@@ -117,12 +121,23 @@ export default function LearnMode({ onBack }) {
 
   const pickQuiz = i => {
     if (qDone) return;
+    setConfirmQuit(false);
     setQPicked(i);
     setQAnswers(prev => prev.map((a, j) => (j === qIndex ? i : a)));
   };
+  const prevQuiz = () => {
+    if (qIndex <= 0) return;
+    const prevIdx = qIndex - 1;
+    setConfirmQuit(false);
+    setQIndex(prevIdx);
+    setQPicked(qAnswers[prevIdx] ?? null);
+  };
   const nextQuiz = () => {
+    setConfirmQuit(false);
     if (qIndex + 1 >= examQuestions.length) { finishExam(); return; }
-    setQIndex(qIndex + 1); setQPicked(null);
+    const nextIdx = qIndex + 1;
+    setQIndex(nextIdx);
+    setQPicked(qAnswers[nextIdx] ?? null);
   };
 
   const scoreMessage = (correct, total) => {
@@ -200,16 +215,17 @@ export default function LearnMode({ onBack }) {
   if (screen === 'chapters' && track) {
     const sum = trackSummary(progress, track);
     const bank = gradeBank(track).length;
+    const defaultUjianCount = ujianOptions(bank)[0] ?? 50;
     const ujian = ujianEntry(progress, track);
     return <div className="learn-page">
       <div className="learn-head">
         <div><h2>{track.title}</h2><p>{sum.studied}/{sum.total} {copy('bab dipelajari', 'chapters studied')} · {sum.practiced} {copy('latihan selesai', 'practice sets done')} · {sum.quizzed} {copy('kuis selesai', 'quizzes done')}</p></div>
-        {backButton(level === 'sd' ? goGrades : goSubjects)}
+        {backButton(levelGrades(subject, level) ? goGrades : goSubjects)}
       </div>
-      <button type="button" className="learn-ujian-card" onClick={() => setScreen('ujian-setup')}>
+      <button type="button" className="learn-ujian-card" onClick={() => { setUjianCount(defaultUjianCount); setScreen('ujian-setup'); }}>
         <span className="learn-ujian-icon"><Icon name="trophy" size={24} /></span>
         <span className="learn-ujian-body"><strong>{copy('Ujian', 'Exam')} {track.title}</strong>
-          <small>{copy(`${bank} soal di bank soal · 50 soal acak · 1 menit per soal`, `${bank} questions in the bank · 50 random questions · 1 minute per question`)}</small>
+          <small>{copy(`${bank} soal di bank soal · ${defaultUjianCount} soal acak · 1 menit per soal`, `${bank} questions in the bank · ${defaultUjianCount} random questions · 1 minute per question`)}</small>
           {typeof ujian.ujianBest === 'number' && <b className="learn-badge">{copy('Terbaik', 'Best')} {ujian.ujianBest}/{ujian.ujianTotal}</b>}
         </span>
         <Icon name="chevron" size={18} />
@@ -234,26 +250,30 @@ export default function LearnMode({ onBack }) {
 
   if (screen === 'ujian-setup' && track) {
     const bank = gradeBank(track).length;
+    const options = ujianOptions(bank);
+    const activeCount = options.includes(ujianCount) ? ujianCount : (options[0] ?? 50);
     return <div className="learn-page">
       <div className="learn-head">
         <div><h2>{copy('Ujian', 'Exam')} {track.title}</h2><p>{copy(`${bank} soal tersedia di bank soal kelas ini. Soal diambil acak, 1 menit per soal.`, `${bank} questions available in this grade's bank. Questions are drawn at random, 1 minute per question.`)}</p></div>
         {backButton(goChapters)}
       </div>
       <div className="learn-count-options" role="group" aria-label={copy('Jumlah soal', 'Question count')}>
-        {UJIAN_OPTIONS.map(n => (
-          <button type="button" key={n} className={`learn-count-option ${ujianCount === n ? 'selected' : ''}`} disabled={n > bank} onClick={() => setUjianCount(n)}>
+        {options.map(n => (
+          <button type="button" key={n} className={`learn-count-option ${activeCount === n ? 'selected' : ''}`} aria-pressed={activeCount === n} disabled={n > bank} onClick={() => setUjianCount(n)}>
             <strong>{n}</strong><span>{copy('soal', 'questions')}</span>
             {n > bank && <small>{copy('bank belum cukup', 'bank too small')}</small>}
           </button>
         ))}
       </div>
-      <p className="learn-note">{copy(`Waktu: ${ujianCount} menit · skor dan pembahasan tampil di akhir.`, `Time: ${ujianCount} minutes · score and explanations at the end.`)}</p>
-      <button type="button" className="ba-button primary learn-wide" disabled={ujianCount > bank} onClick={() => startUjian(ujianCount)}>{copy('Mulai ujian', 'Start exam')} →</button>
+      <p className="learn-note">{copy(`Waktu: ${activeCount} menit · skor dan pembahasan tampil di akhir.`, `Time: ${activeCount} minutes · score and explanations at the end.`)}</p>
+      <button type="button" className="ba-button primary learn-wide" disabled={activeCount > bank} onClick={() => startUjian(activeCount)}>{copy('Mulai ujian', 'Start exam')} →</button>
     </div>;
   }
 
   if (screen === 'ujian-bab-setup' && track && chapter) {
     const bank = chapter.bank.length;
+    const options = ujianBabOptions(bank);
+    const activeCount = options.includes(ujianBabCount) ? ujianBabCount : (options[0] ?? 10);
     const entry = progress?.[trackKey(track)]?.[chapter.id] || {};
     return <div className="learn-page">
       <div className="learn-head">
@@ -261,16 +281,16 @@ export default function LearnMode({ onBack }) {
         {backButton(goChapter)}
       </div>
       <div className="learn-count-options" role="group" aria-label={copy('Jumlah soal', 'Question count')}>
-        {UJIAN_BAB_OPTIONS.map(n => (
-          <button type="button" key={n} className={`learn-count-option ${ujianBabCount === n ? 'selected' : ''}`} disabled={n > bank} onClick={() => setUjianBabCount(n)}>
+        {options.map(n => (
+          <button type="button" key={n} className={`learn-count-option ${activeCount === n ? 'selected' : ''}`} aria-pressed={activeCount === n} disabled={n > bank} onClick={() => setUjianBabCount(n)}>
             <strong>{n}</strong><span>{copy('soal', 'questions')}</span>
             {n > bank && <small>{copy('bank belum cukup', 'bank too small')}</small>}
           </button>
         ))}
       </div>
-      <p className="learn-note">{copy(`Waktu: ${ujianBabCount} menit · skor dan pembahasan tampil di akhir.`, `Time: ${ujianBabCount} minutes · score and explanations at the end.`)}</p>
+      <p className="learn-note">{copy(`Waktu: ${activeCount} menit · skor dan pembahasan tampil di akhir.`, `Time: ${activeCount} minutes · score and explanations at the end.`)}</p>
       {typeof entry.ujianBabBest === 'number' && <p className="learn-note">{copy('Terbaik', 'Best')}: {entry.ujianBabBest}/{entry.ujianBabTotal}</p>}
-      <button type="button" className="ba-button primary learn-wide" disabled={ujianBabCount > bank} onClick={() => startUjianBab(ujianBabCount)}>{copy('Mulai ujian bab', 'Start chapter exam')} →</button>
+      <button type="button" className="ba-button primary learn-wide" disabled={activeCount > bank} onClick={() => startUjianBab(activeCount)}>{copy('Mulai ujian bab', 'Start chapter exam')} →</button>
     </div>;
   }
 
@@ -352,10 +372,10 @@ export default function LearnMode({ onBack }) {
             if (i === q.answer) cls += ' correct';
             else if (i === pPicked) cls += ' wrong';
           } else if (i === pPicked) cls += ' selected';
-          return <button type="button" key={i} className={cls} disabled={pPicked !== null} onClick={() => pickPractice(i)}><span>{String.fromCharCode(65 + i)}</span>{opt}</button>;
+          return <button type="button" key={i} className={cls} aria-pressed={pPicked === i} disabled={pPicked !== null} onClick={() => pickPractice(i)}><span>{String.fromCharCode(65 + i)}</span>{opt}</button>;
         })}</div>
       </div>
-      {pPicked !== null && <div className={`learn-feedback ${pPicked === q.answer ? 'good' : 'bad'}`}>
+      {pPicked !== null && <div className={`learn-feedback ${pPicked === q.answer ? 'good' : 'bad'}`} role="status" aria-live="polite">
         <p><strong>{pPicked === q.answer ? copy('Benar!', 'Correct!') : copy('Belum tepat.', 'Not quite.')}</strong> {q.explain}</p>
         <button type="button" className="ba-button primary" onClick={nextPractice}>{done ? copy('Lihat hasil', 'See results') : copy('Soal berikutnya', 'Next question')} →</button>
       </div>}
@@ -374,13 +394,32 @@ export default function LearnMode({ onBack }) {
       </div>
       <div className="learn-question"><p><strong>{q.q}</strong></p>
         <div className="learn-options">{q.options.map((opt, i) => (
-          <button type="button" key={i} className={`learn-option ${qPicked === i ? 'selected' : ''}`} onClick={() => pickQuiz(i)}><span>{String.fromCharCode(65 + i)}</span>{opt}</button>
+          <button type="button" key={i} className={`learn-option ${qPicked === i ? 'selected' : ''}`} aria-pressed={qPicked === i} onClick={() => pickQuiz(i)}><span>{String.fromCharCode(65 + i)}</span>{opt}</button>
         ))}</div>
       </div>
-      <button type="button" className="ba-button primary learn-wide" disabled={qPicked === null} onClick={nextQuiz}>
-        {qIndex + 1 >= examQuestions.length ? copy('Selesai & lihat hasil', 'Finish & see results') : copy('Soal berikutnya', 'Next question')} →
-      </button>
-      <button type="button" className="ba-button outline learn-wide" onClick={examKind === 'ujian' ? goChapters : goChapter}>{examKind === 'quiz' ? copy('Keluar dari kuis', 'Quit quiz') : copy('Keluar dari ujian', 'Quit exam')}</button>
+      <div className="learn-quiz-nav">
+        {qIndex > 0 && (
+          <button type="button" className="ba-button outline" onClick={prevQuiz}>
+            ← {copy('Sebelumnya', 'Previous')}
+          </button>
+        )}
+        <button type="button" className="ba-button primary learn-wide" disabled={qPicked === null} onClick={nextQuiz}>
+          {qIndex + 1 >= examQuestions.length ? copy('Selesai & lihat hasil', 'Finish & see results') : copy('Soal berikutnya', 'Next question')} →
+        </button>
+      </div>
+      {!confirmQuit ? (
+        <button type="button" className="ba-button outline learn-wide" onClick={() => setConfirmQuit(true)}>
+          {examKind === 'quiz' ? copy('Keluar dari kuis', 'Quit quiz') : copy('Keluar dari ujian', 'Quit exam')}
+        </button>
+      ) : (
+        <div className="learn-feedback bad" role="alert">
+          <p>{copy('Yakin ingin keluar? Progres sesi ini akan hilang.', 'Sure you want to quit? Current session progress will be lost.')}</p>
+          <div className="learn-quiz-nav">
+            <button type="button" className="ba-button outline" onClick={() => setConfirmQuit(false)}>{copy('Batal', 'Cancel')}</button>
+            <button type="button" className="ba-button primary" onClick={() => { setConfirmQuit(false); (examKind === 'ujian' ? goChapters : goChapter)(); }}>{copy('Ya, keluar', 'Yes, quit')}</button>
+          </div>
+        </div>
+      )}
     </div>;
   }
 
