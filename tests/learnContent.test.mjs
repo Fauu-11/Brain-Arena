@@ -129,15 +129,18 @@ test('SD and SMP Math grade banks support 50-question grade exams and 10-50 ques
   for (const track of LEARN_TRACKS) {
     const bank = gradeBank(track);
     assert.equal(bank.length, track.chapters.reduce((n, c) => n + c.bank.length, 0));
-    if (track.level === 'sd') {
-      assert.ok(bank.length >= 50, `${track.subject}-sd-${track.grade} bank ${bank.length} < 50`);
-      for (const n of UJIAN_OPTIONS) assert.ok(n <= bank.length, `ujian ${n} > bank ${bank.length}`);
-    }
-    if ((track.subject === 'matematika' && track.level === 'sd') || (track.subject === 'matematika' && track.level === 'smp')) {
-      assert.ok(bank.length >= 250, `${track.subject}-${track.level}-${track.grade} bank ${bank.length} < 250`);
-      for (const chapter of track.chapters) {
-        assert.ok(chapter.bank.length >= 50, `${chapter.id} bank ${chapter.bank.length} < 50`);
-        for (const n of UJIAN_BAB_OPTIONS) assert.ok(n <= chapter.bank.length, `ujian bab ${n} > bank ${chapter.bank.length}`);
+    const expectedTotal = track.chapters.length * 50;
+    assert.ok(bank.length >= expectedTotal, `${track.subject}-${track.level}-${track.grade ?? ''} bank ${bank.length} < ${expectedTotal}`);
+    for (const n of UJIAN_OPTIONS) assert.ok(n <= bank.length, `ujian ${n} > bank ${bank.length}`);
+    const seenBankQ = new Set();
+    for (const chapter of track.chapters) {
+      assert.ok(chapter.bank.length >= 50, `${chapter.id} bank ${chapter.bank.length} < 50`);
+      assert.ok(Array.isArray(chapter.quickTips) && chapter.quickTips.length >= 3, `${chapter.id} quickTips`);
+      assert.ok(chapter.animation && Array.isArray(chapter.animation.frames) && chapter.animation.frames.length >= 3, `${chapter.id} animation`);
+      for (const n of UJIAN_BAB_OPTIONS) assert.ok(n <= chapter.bank.length, `ujian bab ${n} > bank ${chapter.bank.length}`);
+      for (const q of chapter.bank) {
+        assert.ok(!seenBankQ.has(q.q), `${track.subject}-${track.level}-${track.grade ?? ''}: duplicate bank question "${q.q}"`);
+        seenBankQ.add(q.q);
       }
     }
     assert.ok(quizQuestions(track.chapters[0]) >= 5 && quizQuestions(track.chapters[0]) <= 10, 'quiz size');

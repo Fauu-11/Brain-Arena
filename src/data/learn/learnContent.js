@@ -7,24 +7,34 @@
 // dan Ujian Bab (10-50 soal acak dari bank bab). Ujian per
 // kelas/jenjang: 50 soal acak dari bank semua bab.
 // Materi berbahasa Indonesia (Kurikulum Merdeka); progres tersimpan lokal.
-import { LEARN_TRACKS_MATH_SD12 } from './learnMathSD12.js';
-import { LEARN_TRACKS_MATH_SD34 } from './learnMathSD34.js';
-import { LEARN_TRACKS_MATH_SD56 } from './learnMathSD56.js';
+import { LEARN_TRACK_MATH_SD1 } from './learnMathSD1.js';
+import { LEARN_TRACK_MATH_SD2 } from './learnMathSD2.js';
+import { LEARN_TRACK_MATH_SD3 } from './learnMathSD3.js';
+import { LEARN_TRACK_MATH_SD4 } from './learnMathSD4.js';
+import { LEARN_TRACK_MATH_SD5 } from './learnMathSD5.js';
+import { LEARN_TRACK_MATH_SD6 } from './learnMathSD6.js';
 import { LEARN_TRACKS_MATH_SMP7 } from './learnMathSMP7.js';
 import { LEARN_TRACKS_MATH_SMP8 } from './learnMathSMP8.js';
 import { LEARN_TRACKS_MATH_SMP9 } from './learnMathSMP9.js';
-import { LEARN_TRACKS_SCIENCE_SD12 } from './learnScienceSD12.js';
-import { LEARN_TRACKS_SCIENCE_SD34 } from './learnScienceSD34.js';
-import { LEARN_TRACKS_SCIENCE_SD56 } from './learnScienceSD56.js';
-import { LEARN_TRACKS_MATH } from './learnMath.js';
-import { LEARN_TRACKS_SCIENCE } from './learnScience.js';
+import { LEARN_TRACK_MATH_SMA } from './learnMathSMA.js';
+import { LEARN_TRACK_SCIENCE_SD1 } from './learnScienceSD1.js';
+import { LEARN_TRACK_SCIENCE_SD2 } from './learnScienceSD2.js';
+import { LEARN_TRACK_SCIENCE_SD3 } from './learnScienceSD3.js';
+import { LEARN_TRACK_SCIENCE_SD4 } from './learnScienceSD4.js';
+import { LEARN_TRACK_SCIENCE_SD5 } from './learnScienceSD5.js';
+import { LEARN_TRACK_SCIENCE_SD6 } from './learnScienceSD6.js';
+import { LEARN_TRACK_SCIENCE_SMP } from './learnScienceSMP.js';
+import { LEARN_TRACK_SCIENCE_SMA } from './learnScienceSMA.js';
 import { readJSON, writeJSON } from '../../utils/storage.js';
 
 export const LEARN_TRACKS = [
-  ...LEARN_TRACKS_MATH_SD12, ...LEARN_TRACKS_MATH_SD34, ...LEARN_TRACKS_MATH_SD56,
+  LEARN_TRACK_MATH_SD1, LEARN_TRACK_MATH_SD2, LEARN_TRACK_MATH_SD3,
+  LEARN_TRACK_MATH_SD4, LEARN_TRACK_MATH_SD5, LEARN_TRACK_MATH_SD6,
   ...LEARN_TRACKS_MATH_SMP7, ...LEARN_TRACKS_MATH_SMP8, ...LEARN_TRACKS_MATH_SMP9,
-  ...LEARN_TRACKS_SCIENCE_SD12, ...LEARN_TRACKS_SCIENCE_SD34, ...LEARN_TRACKS_SCIENCE_SD56,
-  ...LEARN_TRACKS_MATH, ...LEARN_TRACKS_SCIENCE,
+  LEARN_TRACK_MATH_SMA,
+  LEARN_TRACK_SCIENCE_SD1, LEARN_TRACK_SCIENCE_SD2, LEARN_TRACK_SCIENCE_SD3,
+  LEARN_TRACK_SCIENCE_SD4, LEARN_TRACK_SCIENCE_SD5, LEARN_TRACK_SCIENCE_SD6,
+  LEARN_TRACK_SCIENCE_SMP, LEARN_TRACK_SCIENCE_SMA,
 ];
 
 export const LEARN_SUBJECTS = [

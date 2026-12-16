@@ -9,15 +9,21 @@
   <div id="app"></div>
 
   <script type="module">
-    import { LEARN_TRACKS_MATH_SD12 } from './learnMathSD12.js';
-    import { LEARN_TRACKS_MATH_SD34 } from './learnMathSD34.js';
-    import { LEARN_TRACKS_MATH_SD56 } from './learnMathSD56.js';
+    import { LEARN_TRACK_MATH_SD1 } from './learnMathSD1.js';
+    import { LEARN_TRACK_MATH_SD2 } from './learnMathSD2.js';
+    import { LEARN_TRACK_MATH_SD3 } from './learnMathSD3.js';
+    import { LEARN_TRACK_MATH_SD4 } from './learnMathSD4.js';
+    import { LEARN_TRACK_MATH_SD5 } from './learnMathSD5.js';
+    import { LEARN_TRACK_MATH_SD6 } from './learnMathSD6.js';
     import { mountMathLearningApp } from './mathAnimator.js';
 
     const ALL_TRACKS = [
-      ...LEARN_TRACKS_MATH_SD12,
-      ...LEARN_TRACKS_MATH_SD34,
-      ...LEARN_TRACKS_MATH_SD56,
+      LEARN_TRACK_MATH_SD1,
+      LEARN_TRACK_MATH_SD2,
+      LEARN_TRACK_MATH_SD3,
+      LEARN_TRACK_MATH_SD4,
+      LEARN_TRACK_MATH_SD5,
+      LEARN_TRACK_MATH_SD6,
     ];
 
     mountMathLearningApp(document.getElementById('app'), ALL_TRACKS);
