@@ -137,6 +137,44 @@ function parseCount(value, fallback, max) {
   return Math.min(n, max);
 }
 
+export function parseIndoNumber(raw) {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+  const s = String(raw ?? '').trim().replace(/^Rp\s*/i, '');
+  if (!s) return NaN;
+  const m = s.match(/-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?/);
+  if (!m) return NaN;
+  let t = m[0];
+  while (/(\d)\.(\d{3})(?!\d)/.test(t)) t = t.replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2');
+  t = t.replace(',', '.');
+  const num = Number(t);
+  return Number.isFinite(num) ? num : NaN;
+}
+
+export function extractIndoNumbers(raw) {
+  const s = String(raw ?? '');
+  const matches = s.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g);
+  if (!matches) return [];
+  return matches.map(m => parseIndoNumber(m)).filter(n => Number.isFinite(n));
+}
+
+export function fmtIndo(num) {
+  if (!Number.isFinite(num)) return '0';
+  const rounded = Number(Number(num).toFixed(2));
+  const [intPart, decPart] = String(rounded).split('.');
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return decPart ? `${formattedInt},${decPart}` : formattedInt;
+}
+
+export function getSceneText(sceneMeta, frame) {
+  const parts = [
+    sceneMeta?.animation?.title || '',
+    sceneMeta?.animation?.story || '',
+    frame?.caption || '',
+    frame?.value || ''
+  ];
+  return parts.join(' ').toLowerCase();
+}
+
 export function parseAnimParams(visual, value) {
   const v = typeof value === 'string' ? value.trim() : '';
   switch (visual) {
@@ -153,8 +191,30 @@ export function parseAnimParams(visual, value) {
     case 'shapes':
       return { name: v.toLowerCase() };
     case 'bars': {
-      const nums = v.split(',').map(s => parseCount(s, 0, 20)).filter(n => n > 0);
-      return { nums: nums.length > 0 ? nums : [3, 5, 2] };
+      // Handle comma-separated lists, dash pairs ("3-5"), Indonesian thousands ("50.000"),
+      // Rupiah ("Rp6.500"), units ("15 cm"), and equations ("275 - 150 = 125").
+      let nums = [];
+      if (v.includes(',')) {
+        nums = v.split(',').map(s => parseIndoNumber(s)).filter(n => Number.isFinite(n) && n > 0);
+      } else if (/^\d+\s*-\s*\d+$/.test(v)) {
+        nums = v.split('-').map(s => parseIndoNumber(s)).filter(n => Number.isFinite(n) && n > 0);
+      } else if (v.includes('=')) {
+        const rhs = v.split('=').pop();
+        const rhsNum = parseIndoNumber(rhs);
+        const all = extractIndoNumbers(v).filter(n => n > 0);
+        if (all.length >= 2 && all.length <= 4 && !v.includes('/')) {
+          nums = all;
+        } else if (Number.isFinite(rhsNum) && rhsNum > 0) {
+          nums = [rhsNum];
+        } else {
+          nums = all;
+        }
+      } else {
+        const single = parseIndoNumber(v);
+        if (Number.isFinite(single) && single > 0) nums = [single];
+        else nums = extractIndoNumbers(v).filter(n => n > 0);
+      }
+      return { nums: nums.length > 0 ? nums.slice(0, 8) : [3, 5, 2] };
     }
     case 'numberline': {
       const [range, marker] = v.split(':');
@@ -166,6 +226,18 @@ export function parseAnimParams(visual, value) {
     }
     case 'fraction': {
       if (!v.includes('/')) {
+        // Handle decimal fraction strings like "0,375" -> 3/8
+        if (/^0[.,]\d+$/.test(v)) {
+          const dec = parseFloat(v.replace(',', '.'));
+          if (Number.isFinite(dec) && dec > 0 && dec < 1) {
+            const denomBase = Math.pow(10, (v.split(/[.,]/)[1] || '').length);
+            const rawN = Math.round(dec * denomBase);
+            const g = gcd(rawN, denomBase);
+            const simpD = denomBase / g;
+            if (simpD <= 16) return { numer: rawN / g, denom: simpD };
+            return { numer: Math.round(dec * 10), denom: 10 };
+          }
+        }
         const whole = parseCount(v, 1, 12);
         return { numer: whole, denom: 1 };
       }
@@ -287,7 +359,7 @@ export function interpAnimParams(visual, prev, curr, t) {
 }
 
 // =========================================================================
-// 3. CANVAS DRAWING HELPERS & SCENES (Identik dengan Kualitas Video)
+// 3. CANVAS DRAWING HELPERS & SCENES
 // =========================================================================
 export function roundRect(ctx, x, y, width, height, radius) {
   const r = Math.max(0, Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2));
@@ -303,4 +375,46 @@ export function roundRect(ctx, x, y, width, height, radius) {
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
 }
+
+export function drawBadge(ctx, text, cx, cy, bg = '#ffffff', fg = SLATE, borderColor = '#e2d8da') {
+  ctx.save();
+  ctx.font = '800 11.5px "Plus Jakarta Sans", sans-serif';
+  const tw = ctx.measureText(text).width;
+  const pw = tw + 18;
+  const ph = 24;
+  ctx.fillStyle = bg;
+  roundRect(ctx, cx - pw / 2, cy - ph / 2, pw, ph, 12);
+  ctx.fill();
+  if (borderColor) {
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, cx, cy + 0.5);
+  ctx.restore();
+}
+
+export function drawArrow(ctx, x1, y1, x2, y2, color = SLATE, width = 2.5, headLen = 9) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+  ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 

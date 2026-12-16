@@ -1472,7 +1472,7 @@ export const LEARN_TRACKS_MATH_SMP8 = [
             },
             {
               "caption": "Bilangan 2 masuk, keluar 5. Pasangan (1, 3) dan (2, 5) terbentuk.",
-              "value": "1,2;3,5",
+              "value": "1,3;2,5",
               "visual": "coordinate"
             },
             {

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
 import {
-  ROSE, ROSE_DARK, BLUE, GREEN, SLATE, MUTED, TRANSITION_MS, HOLD_MS,
-  clamp01, clamp, easeInOutCubic, SoundFX, parseAnimParams, interpAnimParams
+  ROSE, ROSE_DARK, BLUE, AMBER, GREEN, SLATE, MUTED, TRANSITION_MS, HOLD_MS,
+  clamp01, clamp, lcm, fmtComma, easeInOutCubic, SoundFX, parseAnimParams, interpAnimParams
 } from './helpers.js';
 import { drawMainCanvas } from './drawMainCanvas.js';
 
@@ -235,7 +235,8 @@ export default function LearnAnimation({ animation }) {
         frames.length,
         st.customState,
         prevParams,
-        destParams
+        destParams,
+        { animation, frames, frameIdx: st.frame, totalFrames: frames.length }
       );
       raf = requestAnimationFrame(loop);
     };
@@ -245,7 +246,7 @@ export default function LearnAnimation({ animation }) {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(raf);
     };
-  }, [frames, effectiveFrame, effectivePrev, quizMode]);
+  }, [animation, frames, effectiveFrame, effectivePrev, quizMode]);
 
   // Loop Konfeti Kuis Mini
   useEffect(() => {
@@ -295,9 +296,11 @@ export default function LearnAnimation({ animation }) {
   const atEnd = frame >= frames.length - 1;
   const overall = (frame + clamp01(progress)) / frames.length;
 
-  // Hitung teks persamaan live untuk pill di pojok kanan atas
+  // Hitung label & teks ringkasan live untuk pill di pojok kanan atas sesuai visual
+  let pillLabel = 'Nilai';
   let equationDisplay = current.value || '';
   if (exploreMode && customVal) {
+    pillLabel = 'Persamaan';
     if (customVal.type === 'numberline') {
       const end = customVal.start + customVal.delta;
       const dStr = customVal.delta >= 0 ? `+ ${customVal.delta}` : `+ (${customVal.delta})`;
@@ -310,14 +313,78 @@ export default function LearnAnimation({ animation }) {
     } else if (customVal.type === 'decimal') {
       const { val1, val2, op } = customVal.decimal;
       equationDisplay = `${fmtComma(val1)} ${op} ${fmtComma(val2)} = ${fmtComma(op === '+' ? val1 + val2 : val1 - val2)}`;
+    } else if (customVal.type === 'clock') {
+      pillLabel = 'Waktu';
+      equationDisplay = `${String(customVal.hour).padStart(2, '0')}:${String(customVal.minute).padStart(2, '0')}`;
+    } else if (customVal.type === 'angle') {
+      pillLabel = 'Sudut';
+      equationDisplay = `${customVal.deg}°`;
     }
-  } else if (current.visual === 'numberline' && String(current.value).includes('-')) {
-    const pFirst = parseAnimParams('numberline', frames[1]?.value || '');
-    const pLast = parseAnimParams('numberline', frames[frames.length - 1]?.value || '');
-    if (pFirst.mark !== null && pLast.mark !== null && pFirst.mark !== pLast.mark) {
-      const delta = pLast.mark - pFirst.mark;
-      const dStr = delta >= 0 ? `+ ${delta}` : `+ (${delta})`;
-      equationDisplay = `${pFirst.mark} ${dStr} = ${pLast.mark}`;
+  } else {
+    const curParams = parseAnimParams(current.visual, current.value);
+    switch (current.visual) {
+      case 'circuit':
+        pillLabel = 'Status';
+        equationDisplay = curParams.sw ? `Tertutup • ${curParams.bulbs} Lampu` : 'Terbuka • Padam';
+        break;
+      case 'watercycle':
+        pillLabel = 'Tahap';
+        equationDisplay = curParams.rain ? 'Presipitasi (Hujan)' : curParams.cloud ? 'Kondensasi (Awan)' : 'Evaporasi';
+        break;
+      case 'solar':
+        pillLabel = 'Orbit';
+        equationDisplay = curParams.focus === 3 ? `${curParams.planets} Planet • Bumi & Bulan` : `${curParams.planets} Planet`;
+        break;
+      case 'particles':
+        pillLabel = 'Wujud';
+        equationDisplay = curParams.state === 1 ? 'Padat' : curParams.state === 2 ? 'Cair' : 'Gas';
+        break;
+      case 'organ':
+        pillLabel = 'Organ';
+        equationDisplay = curParams.mode === 1 ? 'Jantung' : curParams.mode === 2 ? 'Paru-paru' : 'Pencernaan';
+        break;
+      case 'clock': {
+        pillLabel = 'Waktu';
+        const hh = curParams.hour === 0 ? 12 : curParams.hour;
+        equationDisplay = `${String(hh).padStart(2, '0')}:${String(curParams.minute).padStart(2, '0')}`;
+        break;
+      }
+      case 'angle':
+        pillLabel = 'Sudut';
+        equationDisplay = `${Math.round(curParams.deg)}°`;
+        break;
+      case 'shapes':
+        pillLabel = 'Bentuk';
+        equationDisplay = current.value || '';
+        break;
+      case 'venn':
+        pillLabel = 'Himpunan';
+        equationDisplay = `${Math.round(curParams.a)} | ∩${Math.round(curParams.ab)} | ${Math.round(curParams.b)}`;
+        break;
+      case 'parabola': {
+        pillLabel = 'Fungsi';
+        const { a, b, c } = curParams;
+        const tA = a === 1 ? 'x²' : a === -1 ? '-x²' : `${a}x²`;
+        const tB = b === 0 ? '' : b > 0 ? ` + ${b}x` : ` - ${Math.abs(b)}x`;
+        const tC = c === 0 ? '' : c > 0 ? ` + ${c}` : ` - ${Math.abs(c)}`;
+        equationDisplay = `y = ${tA}${tB}${tC}`;
+        break;
+      }
+      case 'numberline': {
+        const isNeg = curParams.min < 0;
+        if (isNeg) {
+          pillLabel = 'Nilai';
+          equationDisplay = curParams.mark !== null ? String(curParams.mark) : current.value || '';
+        } else {
+          pillLabel = 'Posisi';
+          equationDisplay = curParams.mark !== null ? String(curParams.mark) : current.value || '';
+        }
+        break;
+      }
+      default:
+        pillLabel = /[=+\-×÷:]/.test(String(current.value || '')) ? 'Persamaan' : 'Nilai';
+        equationDisplay = current.value || '';
+        break;
     }
   }
 
@@ -335,8 +402,9 @@ export default function LearnAnimation({ animation }) {
     const v = baseFrame.visual;
     if (v === 'numberline') {
       const p = parseAnimParams('numberline', baseFrame.value);
-      const start = p.min < 0 ? -6 : 2;
-      const delta = p.min < 0 ? 4 : 5;
+      const span = Math.max(1, p.max - p.min);
+      const start = p.min < 0 ? clamp(-6, p.min, p.max) : Math.round(p.min + span * 0.2);
+      const delta = p.min < 0 ? clamp(4, p.min - start, p.max - start) : Math.round(span * 0.3);
       setCustomVal({
         type: 'numberline',
         start,
@@ -514,7 +582,7 @@ export default function LearnAnimation({ animation }) {
           border: 1px solid #e5dede;
           padding: 0.28rem 0.72rem;
           border-radius: 0.7rem;
-          boxShadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
           display: flex;
           align-items: center;
           gap: 0.35rem;
@@ -886,7 +954,7 @@ export default function LearnAnimation({ animation }) {
             {equationDisplay && (
               <div className="la-eq-pill">
                 <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: MUTED }}>
-                  Persamaan:
+                  {pillLabel}:
                 </span>
                 <span style={{ fontSize: '0.84rem', fontWeight: 800, color: ROSE_DARK, fontFamily: 'monospace' }}>
                   {equationDisplay}
